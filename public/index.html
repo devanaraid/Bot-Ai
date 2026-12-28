@@ -206,17 +206,10 @@
         text-align: center;
       }
       .logo {
-        width: 84px;
-        height: 84px;
-        border-radius: 26px;
-        background: linear-gradient(160deg, #2563eb, #7c3aed);
-        color: #fff;
-        font-size: 46px;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 14px 34px rgba(79, 70, 229, 0.28);
+        width: 96px;
+        height: 96px;
+        border-radius: 28px;
+        object-fit: cover;
       }
       .baris {
         display: flex;
@@ -462,6 +455,62 @@
         border-color: #4f46e5;
         background: #eef2ff;
       }
+      #layarDialog {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.45);
+        padding: 22px;
+      }
+      #layarDialog.buka {
+        display: flex;
+      }
+      .kartuDialog {
+        width: 100%;
+        max-width: 340px;
+        background: #fff;
+        border-radius: 24px;
+        padding: 24px 22px 18px;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.2);
+      }
+      .kartuDialog h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+      .kartuDialog p {
+        margin: 0 0 20px;
+        color: #65676b;
+        font-size: 14.5px;
+        line-height: 1.55;
+        white-space: pre-line;
+      }
+      .barisDialog {
+        display: flex;
+        gap: 10px;
+      }
+      .barisDialog button {
+        flex: 1;
+        padding: 13px;
+        border-radius: 14px;
+        font-size: 15px;
+        font-weight: 600;
+        border: 1px solid #dddfe2;
+        background: #fff;
+        color: #1c1e21;
+      }
+      .barisDialog button.merah {
+        border: 0;
+        background: #d92d20;
+        color: #fff;
+      }
+      .barisDialog button.utama {
+        border: 0;
+        background: #4f46e5;
+        color: #fff;
+      }
       #layarPin {
         position: fixed;
         inset: 0;
@@ -489,13 +538,8 @@
         height: 62px;
         margin: 0 auto 16px;
         border-radius: 19px;
-        background: linear-gradient(160deg, #2563eb, #7c3aed);
-        color: #fff;
-        font-size: 31px;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        object-fit: cover;
+        display: block;
       }
       .kartuPin h1 {
         margin: 0;
@@ -627,9 +671,21 @@
       <p id="ketInstan"></p>
       <div id="isiInstan"></div>
     </div>
+    <div id="layarDialog">
+      <div class="kartuDialog">
+        <h3 id="judulDialog"></h3>
+        <p id="isiDialog"></p>
+        <div class="barisDialog">
+          <button type="button" id="batalDialog" onclick="tutupDialog()">
+            Batal
+          </button>
+          <button type="button" class="merah" id="tombolDialog">Hapus</button>
+        </div>
+      </div>
+    </div>
     <div id="layarPin">
       <div class="kartuPin">
-        <div class="logoPin">N</div>
+        <img class="logoPin" src="/icon-512.png" alt="Neva AI" />
         <h1>Neva AI</h1>
         <p>Masukkan PIN untuk masuk</p>
         <input
@@ -691,9 +747,9 @@
         bimo: { nama: "Bimo", ikon: "pesan" },
       };
       const NAMA_VERSI = {
-        cepat: "Bimo Cepat",
-        pintar: "Bimo Pintar",
-        lucu: "Bimo Lucu",
+        cepat: "Bimo Flash",
+        pintar: "Bimo Pro",
+        lucu: "Bimo Santai",
       };
       const MENU_INSTAN = {
         rani: {
@@ -808,17 +864,22 @@
               [
                 [
                   "kilat",
-                  "Bimo Cepat",
-                  "Ngebut, limit 100/hari",
+                  "Bimo Flash",
+                  "Ngebut buat harian, limit 100/hari",
                   "versi:cepat",
                 ],
                 [
                   "otak",
-                  "Bimo Pintar",
+                  "Bimo Pro",
                   "Mikir dalam, limit 30/hari",
                   "versi:pintar",
                 ],
-                ["senyum", "Bimo Lucu", "Kocak, limit 100/hari", "versi:lucu"],
+                [
+                  "senyum",
+                  "Bimo Santai",
+                  "Kocak buat ngobrol, limit 100/hari",
+                  "versi:lucu",
+                ],
                 ["ukur", "Cek limit", "Sisa chat semua versi", "limit"],
               ],
             ],
@@ -842,12 +903,37 @@
         localStorage.getItem("nevaRiwayat") || '{"rani":[],"bimo":[]}',
       );
       let gambarSiap = null,
-        promptInstall = null;
+        promptInstall = null,
+        aksiDialog = null;
       const chat = document.getElementById("chat"),
         pesan = document.getElementById("pesan");
       const versiBimo = () => localStorage.getItem("nevaVersiBimo") || "cepat";
       const namaAktif = () =>
         aktif === "bimo" ? NAMA_VERSI[versiBimo()] : KARYAWAN[aktif].nama;
+      function tanyaDialog(judul, isi, teksTombol, aksi, merah) {
+        document.getElementById("judulDialog").textContent = judul;
+        document.getElementById("isiDialog").textContent = isi;
+        const tombol = document.getElementById("tombolDialog");
+        tombol.textContent = teksTombol;
+        tombol.className = merah ? "merah" : "utama";
+        document.getElementById("batalDialog").style.display = aksi
+          ? ""
+          : "none";
+        aksiDialog = aksi || null;
+        document.getElementById("layarDialog").classList.add("buka");
+      }
+      function tutupDialog() {
+        document.getElementById("layarDialog").classList.remove("buka");
+        aksiDialog = null;
+      }
+      document.getElementById("tombolDialog").onclick = () => {
+        const a = aksiDialog;
+        tutupDialog();
+        if (a) a();
+      };
+      document.getElementById("layarDialog").addEventListener("click", (e) => {
+        if (e.target.id === "layarDialog") tutupDialog();
+      });
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         promptInstall = e;
@@ -861,8 +947,10 @@
       });
       async function installNeva() {
         if (!promptInstall) {
-          alert(
+          tanyaDialog(
+            "Install Neva AI",
             "Menu install belum muncul dari Chrome. Refresh halaman ini sekali, tunggu sebentar, lalu coba lagi ya.",
+            "Oke",
           );
           return;
         }
@@ -1008,7 +1096,7 @@
           })
           .join("");
         if (!riwayat[aktif].length)
-          chat.innerHTML = `<div id="kosong"><div class="logo">N</div></div>`;
+          chat.innerHTML = `<div id="kosong"><img class="logo" src="/icon-512.png" alt="Neva AI"></div>`;
         else {
           chat.innerHTML = riwayat[aktif]
             .map((m) =>
@@ -1082,18 +1170,22 @@
           return;
         }
         if (aksi === "hapus-riwayat") {
-          const yakin = confirm(
-            "Hapus semua riwayat chat dengan " +
+          tanyaDialog(
+            "Hapus riwayat chat?",
+            "Semua chat dengan " +
               KARYAWAN[aktif].nama +
-              "?\n\nChat di layar akan hilang." +
+              " di layar akan hilang." +
               (aktif === "rani"
                 ? "\nCatatan keuangan dan saldo tetap aman, tidak ikut terhapus."
                 : ""),
+            "Hapus",
+            () => {
+              riwayat[aktif] = [];
+              simpan();
+              gambar();
+            },
+            true,
           );
-          if (!yakin) return;
-          riwayat[aktif] = [];
-          simpan();
-          gambar();
           return;
         }
         if (aksi.startsWith("isi:")) {
@@ -1240,7 +1332,11 @@
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       document.getElementById("mic").onclick = () => {
         if (!SR) {
-          alert("Browser ini belum mendukung suara. Coba pakai Chrome ya.");
+          tanyaDialog(
+            "Suara belum didukung",
+            "Browser ini belum mendukung suara. Coba pakai Chrome ya.",
+            "Oke",
+          );
           return;
         }
         const r = new SR();

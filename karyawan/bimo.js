@@ -1,28 +1,29 @@
 // Bimo - Karyawan Chat AI Neva AI
-// Punya 3 versi: Cepat, Pintar, Lucu. Dipilih dari menu Instan.
+// Punya 3 versi: Flash, Pro, Santai. Dipilih dari menu Instan.
 // Bisa menerima gambar. Keuangan urusan Rani.
 
 const VERSI = {
   cepat: {
-    nama: "Bimo Cepat",
+    nama: "Bimo Flash",
     model: "gemini-3.5-flash-lite",
     batas: 100,
     suhu: 0.7,
     gaya: "Jawabanmu singkat, cepat, langsung ke inti.",
   },
   pintar: {
-    nama: "Bimo Pintar",
+    nama: "Bimo Pro",
     model: "gemini-3.5-flash",
+    cadangan: "gemini-3.5-flash-lite",
     batas: 30,
     suhu: 0.5,
     gaya: "Kamu versi paling pintar. Jawab mendalam dan runtut, kasih alasan dan contoh kalau perlu. Bahasa kamu rapi dan sopan, tidak pakai gua-lu.",
   },
   lucu: {
-    nama: "Bimo Lucu",
+    nama: "Bimo Santai",
     model: "gemini-3.5-flash-lite",
     batas: 100,
     suhu: 1.2,
-    gaya: "Kamu versi paling kocak. Gaya bicaramu lucu, banyak bercanda dan plesetan ringan, tapi jawaban tetap nyambung dan membantu.",
+    gaya: "Kamu versi paling santai dan kocak. Gaya bicaramu lucu, banyak bercanda dan plesetan ringan, tapi jawaban tetap nyambung dan membantu.",
   },
 };
 
@@ -52,11 +53,28 @@ const penyimpananSementara = {
 async function ambilHitungan(penyimpanan) {
   const hariIni = tanggalWIB();
   let h = (await penyimpanan.baca()) || { tanggal: hariIni, jumlah: {} };
-  // Pindahan dari format lama yang hitungannya cuma satu angka
   if (typeof h.jumlah === "number") h.jumlah = { cepat: h.jumlah };
   if (!h.jumlah) h.jumlah = {};
   if (h.tanggal !== hariIni) h = { tanggal: hariIni, jumlah: {} };
   return h;
+}
+
+async function tanyaModel(model, key, v, isi) {
+  const r = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      signal: AbortSignal.timeout(60000),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: KEPRIBADIAN(v) }] },
+        contents: isi,
+        generationConfig: { temperature: v.suhu },
+      }),
+    },
+  );
+  const j = await r.json().catch(() => ({}));
+  return { r, j };
 }
 
 async function prosesBimo(
@@ -80,12 +98,12 @@ async function prosesBimo(
     return (
       "Limit chat Bimo hari ini:\n" +
       baris.join("\n") +
-      "\nReset tengah malam nanti."
+      "\n\nTenang aja, limitnya pulih lagi kok. Nanti jam 00.00 WIB semua limit di-reset dan balik penuh lagi."
     );
   }
 
   if (sisa <= 0)
-    return `Limit ${v.nama} hari ini sudah habis (${v.batas} chat). Ganti versi Bimo lain di menu Instan, atau besok reset lagi. Rani tetap bisa dipakai, dia nggak pakai limit.`;
+    return `Limit ${v.nama} hari ini sudah habis (${v.batas} chat). Tenang aja, nanti jam 00.00 WIB limitnya di-reset dan balik penuh lagi. Sambil nunggu, kamu bisa ganti versi Bimo lain di menu Instan. Rani juga tetap bisa dipakai, dia nggak pakai limit.`;
 
   const key = process.env.GEMINI_API_KEY;
   if (!key) return "Otakku belum dipasang. GEMINI_API_KEY-nya belum ada.";
@@ -100,29 +118,20 @@ async function prosesBimo(
   isi.push({ role: "user", parts: bagian });
 
   try {
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${v.model}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        signal: AbortSignal.timeout(60000),
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: KEPRIBADIAN(v) }] },
-          contents: isi,
-          generationConfig: { temperature: v.suhu },
-        }),
-      },
-    );
-    const j = await r.json().catch(() => ({}));
+    let { r, j } = await tanyaModel(v.model, key, v, isi);
+    if (!r.ok && (r.status === 503 || r.status === 429) && v.cadangan) {
+      await new Promise((selesai) => setTimeout(selesai, 1500));
+      ({ r, j } = await tanyaModel(v.cadangan, key, v, isi));
+    }
     if (!r.ok) {
       if (r.status === 429)
-        return `Kuota Gemini buat ${v.nama} lagi habis. Coba versi Bimo lain di menu Instan ya.`;
+        return `Kuota Server buat ${v.nama} lagi habis. Coba versi Bimo lain di menu Instan ya.`;
       if (r.status === 400 || r.status === 403)
-        return "API key-ku ditolak Gemini. Cek GEMINI_API_KEY-nya ya.";
+        return "API key-ku ditolak Server. Cek GEMINI_API_KEY-nya ya.";
       if (r.status === 404)
         return `Model buat ${v.nama} nggak ketemu (${v.model}).`;
       return (
-        "Gemini lagi error, status " + r.status + ". Coba lagi sebentar lagi."
+        "Server lagi error, status " + r.status + ". Coba lagi sebentar lagi."
       );
     }
     const jawaban = (j.candidates?.[0]?.content?.parts || [])
@@ -137,17 +146,20 @@ async function prosesBimo(
 
     const sisaBaru = v.batas - hitungan.jumlah[kunciVersi];
     if (sisaBaru === 10)
-      return jawaban + `\n\n(Sisa limit ${v.nama} hari ini 10 lagi ya.)`;
+      return (
+        jawaban +
+        `\n\n(Sisa limit ${v.nama} hari ini 10 lagi ya. Tenang aja, nanti jam 00.00 WIB limitnya pulih dan balik penuh lagi.)`
+      );
     if (sisaBaru === 0)
       return (
         jawaban +
-        `\n\n(Itu chat terakhir ${v.nama} hari ini. Ganti versi di Instan atau besok lanjut lagi ya.)`
+        `\n\n(Itu chat terakhir ${v.nama} hari ini. Tenang aja, nanti jam 00.00 WIB limitnya di-reset dan balik penuh lagi ya.)`
       );
     return jawaban;
   } catch (e) {
     if (e.name === "TimeoutError")
-      return "Kelamaan nunggu Gemini. Coba kirim lagi ya.";
-    return "Nggak bisa nyambung ke Gemini: " + e.message;
+      return "Kelamaan nunggu Server. Coba kirim lagi ya.";
+    return "Nggak bisa nyambung ke Server: " + e.message;
   }
 }
 
