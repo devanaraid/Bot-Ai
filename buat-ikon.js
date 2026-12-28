@@ -49,18 +49,18 @@ function jarakGaris(u, v, x1, y1, x2, y2) {
 function warnaDi(u, v) {
   const r = Math.hypot(u, v);
   const sudut = Math.atan2(v, u);
-  const batas = 0.335 + 0.055 * Math.cos(6 * sudut + r * 5.5);
-  let c = [255, 255, 255];
+  const batas = 0.355 + 0.055 * Math.cos(6 * sudut + r * 5.5);
+  let c = [0, 0, 0, 0];
   if (r < batas) {
     const jalur = (((6 * (sudut / (Math.PI * 2)) + r * 1.9) % 1) + 1) % 1;
-    if (jalur > 0.09) c = warnaSudut(sudut + r * 1.4);
+    if (jalur > 0.09) c = [...warnaSudut(sudut + r * 1.4), 255];
   }
   const n = Math.min(
     jarakGaris(u, v, -0.088, -0.128, -0.088, 0.128),
     jarakGaris(u, v, -0.088, -0.128, 0.088, 0.128),
     jarakGaris(u, v, 0.088, -0.128, 0.088, 0.128),
   );
-  if (n < 0.029) c = [255, 255, 255];
+  if (n < 0.029) c = [0, 0, 0, 0];
   return c;
 }
 function ikon(ukuran, nama) {
@@ -68,20 +68,20 @@ function ikon(ukuran, nama) {
   for (let y = 0; y < ukuran; y++) {
     const r = Buffer.alloc(1 + ukuran * 4);
     for (let x = 0; x < ukuran; x++) {
-      let total = [0, 0, 0];
+      let total = [0, 0, 0, 0];
       for (let sy = 0; sy < 3; sy++)
         for (let sx = 0; sx < 3; sx++) {
           const c = warnaDi(
             (x + (sx + 0.5) / 3) / ukuran - 0.5,
             (y + (sy + 0.5) / 3) / ukuran - 0.5,
           );
-          total = total.map((t, i) => t + c[i] / 9);
+          for (let k = 0; k < 3; k++) total[k] += (c[k] * c[3]) / 255 / 9;
+          total[3] += c[3] / 9;
         }
       const i = 1 + x * 4;
-      r[i] = Math.round(total[0]);
-      r[i + 1] = Math.round(total[1]);
-      r[i + 2] = Math.round(total[2]);
-      r[i + 3] = 255;
+      for (let k = 0; k < 3; k++)
+        r[i + k] = total[3] ? Math.round((total[k] * 255) / total[3]) : 0;
+      r[i + 3] = Math.round(total[3]);
     }
     baris.push(r);
   }
