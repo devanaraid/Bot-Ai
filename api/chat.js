@@ -50,14 +50,15 @@ module.exports = async function handler(req, res) {
   if (req.method !== "POST")
     return res.status(405).json({ balasan: "Pakai POST ya." });
 
-  const { karyawan, pesan, pin, riwayat, versi, gambar } = req.body || {};
+  const { karyawan, pesan, pin, riwayat, versi, gambar, aksi } = req.body || {};
 
   if (!process.env.APP_PIN)
     return res
       .status(500)
       .json({ balasan: "APP_PIN belum dipasang di server." });
-  if (String(pin || "") !== String(process.env.APP_PIN))
+  if (String(pin || "").trim() !== String(process.env.APP_PIN).trim())
     return res.status(401).json({ balasan: "PIN salah." });
+  if (aksi === "cekPin") return res.status(200).json({ balasan: "PIN benar." });
   if ((!pesan || !String(pesan).trim()) && !gambar)
     return res.status(400).json({ balasan: "Pesannya kosong." });
 

@@ -137,7 +137,7 @@
         border-radius: 50%;
         border: 0;
         background: #fff;
-        box-shadow: 0 2px 14px #0002;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -154,21 +154,21 @@
         display: flex;
         align-items: center;
         gap: 14px;
-        padding: calc(12px + env(safe-area-inset-top)) 16px 10px;
+        padding: calc(14px + env(safe-area-inset-top)) 16px 8px;
       }
       header b {
-        font-size: 19px;
-        font-weight: 600;
+        font-size: 20px;
+        font-weight: 500;
       }
       .pilKaryawan {
         margin-left: auto;
         border: 0;
         background: #fff;
-        box-shadow: 0 2px 14px #0002;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
         border-radius: 999px;
-        padding: 10px 18px;
+        padding: 12px 20px;
         font-size: 15.5px;
-        font-weight: 600;
+        font-weight: 500;
         display: flex;
         align-items: center;
         gap: 8px;
@@ -193,15 +193,15 @@
       }
       .logo {
         position: relative;
-        width: 92px;
-        height: 92px;
+        width: 76px;
+        height: 76px;
       }
       .logo i {
         position: absolute;
         left: 50%;
         top: 50%;
-        width: 24px;
-        height: 38px;
+        width: 17px;
+        height: 27px;
         border-radius: 50%;
         background: linear-gradient(#e879f9, #4f46e5);
       }
@@ -225,32 +225,6 @@
       }
       .logo i:nth-child(7) {
         transform: translate(-135%, -35%) rotate(309deg);
-      }
-      #kosong h1 {
-        font-size: 23px;
-        margin: 0;
-        font-weight: 600;
-      }
-      #kosong p {
-        margin: 0;
-        color: #65676b;
-        font-size: 15px;
-        max-width: 330px;
-        line-height: 1.5;
-      }
-      .cepat {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        justify-content: center;
-        max-width: 520px;
-      }
-      .cepat button {
-        border: 1px solid #dddfe2;
-        background: #fff;
-        border-radius: 999px;
-        padding: 9px 15px;
-        font-size: 14.5px;
       }
       .baris {
         display: flex;
@@ -288,7 +262,7 @@
         color: #65676b;
       }
       #bungkusKetik {
-        padding: 8px 14px calc(12px + env(safe-area-inset-bottom));
+        padding: 8px 12px calc(14px + env(safe-area-inset-bottom));
       }
       #pratinjau {
         display: none;
@@ -321,9 +295,9 @@
         max-width: 760px;
         margin: 0 auto;
         background: #fff;
-        border-radius: 28px;
-        box-shadow: 0 4px 28px #0002;
-        padding: 14px 14px 10px;
+        border-radius: 32px;
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        padding: 16px 14px 12px;
       }
       #pesan {
         width: 100%;
@@ -331,9 +305,9 @@
         outline: 0;
         resize: none;
         font: inherit;
-        font-size: 17px;
+        font-size: 18px;
         max-height: 130px;
-        padding: 2px 6px;
+        padding: 2px 8px 6px;
       }
       #pesan::placeholder {
         color: #65676b;
@@ -345,10 +319,10 @@
         margin-top: 8px;
       }
       .tombolBulat {
-        width: 46px;
-        height: 46px;
+        width: 48px;
+        height: 48px;
         border-radius: 50%;
-        border: 1px solid #dddfe2;
+        border: 1px solid #e6e8eb;
         background: #fff;
         flex: none;
         display: flex;
@@ -360,24 +334,23 @@
         color: #d92d20;
         border-color: #d92d20;
       }
+      #mic {
+        border: 0;
+      }
       #instan {
         margin-left: auto;
-        border: 1px solid #dddfe2;
+        border: 1px solid #e6e8eb;
         background: #fff;
         border-radius: 999px;
-        padding: 11px 18px;
-        font-size: 15px;
+        padding: 12px 20px;
+        font-size: 15.5px;
         display: flex;
         align-items: center;
         gap: 8px;
       }
-      #instan svg {
-        width: 18px;
-        height: 18px;
-      }
       #kirim {
-        width: 50px;
-        height: 50px;
+        width: 52px;
+        height: 52px;
         border-radius: 50%;
         border: 0;
         background: #0a7cff;
@@ -466,6 +439,93 @@
         border-color: #4f46e5;
         background: #eef2ff;
       }
+      #layarPin {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: #f4f6fb;
+        padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+      }
+      #layarPin.buka {
+        display: flex;
+      }
+      .kartuPin {
+        width: 100%;
+        max-width: 360px;
+        background: #fff;
+        border-radius: 26px;
+        padding: 34px 24px 26px;
+        text-align: center;
+        box-shadow: 0 14px 44px rgba(20, 30, 60, 0.1);
+      }
+      .logoPin {
+        width: 62px;
+        height: 62px;
+        margin: 0 auto 16px;
+        border-radius: 19px;
+        background: linear-gradient(135deg, #e879f9, #4f46e5);
+        color: #fff;
+        font-size: 31px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .kartuPin h1 {
+        margin: 0;
+        font-size: 24px;
+      }
+      .kartuPin p {
+        margin: 8px 0 22px;
+        color: #65676b;
+        font-size: 14.5px;
+      }
+      #inputPin {
+        width: 100%;
+        padding: 15px;
+        border: 1.5px solid #e2e7f2;
+        border-radius: 15px;
+        font-size: 16px;
+        text-align: center;
+        letter-spacing: 5px;
+        outline: 0;
+      }
+      #inputPin:focus {
+        border-color: #4f46e5;
+      }
+      #errorPin {
+        min-height: 20px;
+        margin: 9px 0 5px;
+        color: #d92d20;
+        font-size: 13.5px;
+      }
+      #tombolPin {
+        width: 100%;
+        padding: 15px;
+        border: 0;
+        border-radius: 15px;
+        background: #4f46e5;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      #tombolPin:disabled {
+        opacity: 0.6;
+      }
+      .goyang {
+        animation: goyang 0.35s;
+      }
+      @keyframes goyang {
+        25% {
+          transform: translateX(-6px);
+        }
+        75% {
+          transform: translateX(6px);
+        }
+      }
       @media (min-width: 900px) {
         #samping {
           position: static;
@@ -532,7 +592,7 @@
               ></button>
               <button type="button" id="instan" onclick="bukaInstan()"></button>
               <button type="button" class="tombolBulat" id="mic"></button>
-              <button type="submit" id="kirim"></button>
+              <button type="button" id="kirim"></button>
             </div>
           </form>
         </div>
@@ -543,6 +603,22 @@
       <h2 id="judulInstan"></h2>
       <p id="ketInstan"></p>
       <div id="isiInstan"></div>
+    </div>
+    <div id="layarPin">
+      <div class="kartuPin">
+        <div class="logoPin">N</div>
+        <h1>Neva AI</h1>
+        <p>Masukkan PIN untuk masuk</p>
+        <input
+          id="inputPin"
+          type="password"
+          inputmode="numeric"
+          autocomplete="current-password"
+          placeholder="PIN"
+        />
+        <div id="errorPin"></div>
+        <button id="tombolPin" type="button">Masuk</button>
+      </div>
     </div>
 
     <script>
@@ -557,7 +633,8 @@
         kotak:
           '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
         atur: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
-        menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+        menu: '<path d="M4 9h16M4 15h16"/>',
+        gelombang: '<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>',
         plus: '<path d="M12 5v14M5 12h14"/>',
         kilat: '<path d="M13 2 3 14h7l-1 8 10-12h-7Z"/>',
         mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/>',
@@ -587,22 +664,8 @@
       const ikon = (n) => `<svg viewBox="0 0 24 24">${IKON[n] || ""}</svg>`;
 
       const KARYAWAN = {
-        rani: {
-          nama: "Rani",
-          ikon: "dompet",
-          sapa: "Halo, aku Rani. Catat keuanganmu di sini ya.",
-          contoh:
-            "Contoh: kopi 15k, gaji masuk 4.500.000. Atau ketuk tombol + buat upload foto struk.",
-          cepat: ["menu", "saldo", "rekap", "laporan bulan ini", "list utang"],
-        },
-        bimo: {
-          nama: "Bimo",
-          ikon: "pesan",
-          sapa: "Halo, aku Bimo. Mau ngobrol atau minta dibikinin apa?",
-          contoh:
-            "Tanya apa aja, aku paham. Bisa juga upload gambar lewat tombol +. Versi Bimo diganti di menu Instan.",
-          cepat: [],
-        },
+        rani: { nama: "Rani", ikon: "dompet" },
+        bimo: { nama: "Bimo", ikon: "pesan" },
       };
       const NAMA_VERSI = {
         cepat: "Bimo Cepat",
@@ -765,24 +828,33 @@
           ikon("cari") + "Cari obrolan";
         document.getElementById("menuSamping").innerHTML =
           `<button class="menu" onclick="obrolanBaru()">${ikon("tulis")}Obrolan baru</button>
-         <button class="menu" onclick="pilih('rani')">${ikon("dompet")}Rani (Keuangan)</button>
-         <button class="menu" onclick="pilih('bimo')">${ikon("pesan")}Bimo (Chat AI)</button>
-         <button class="menu" onclick="pilih('rani');setTimeout(bukaInstan,50)">${ikon("kotak")}Menu Instan</button>`;
+           <button class="menu" onclick="pilih('rani')">${ikon("dompet")}Rani (Keuangan)</button>
+           <button class="menu" onclick="pilih('bimo')">${ikon("pesan")}Bimo (Chat AI)</button>
+           <button class="menu" onclick="pilih('rani');setTimeout(bukaInstan,50)">${ikon("kotak")}Menu Instan</button>`;
         document.getElementById("bawahSamping").innerHTML =
           `<button class="lingkaran" title="Pengaturan" onclick="aturPin()">${ikon("atur")}</button>`;
         document.getElementById("hamburger").innerHTML = ikon("menu");
         document.getElementById("tombolPlus").innerHTML = ikon("plus");
         document.getElementById("tombolPlus").onclick = () =>
           document.getElementById("berkas").click();
-        document.getElementById("instan").innerHTML = ikon("kilat") + "Instan";
+        document.getElementById("instan").innerHTML = "Instan";
         document.getElementById("mic").innerHTML = ikon("mic");
-        document.getElementById("kirim").innerHTML = ikon("kirim");
+        document.getElementById("kirim").onclick = () => {
+          if (!pesan.value.trim() && !gambarSiap)
+            document.getElementById("mic").click();
+        };
+        perbaruiKirim();
+      }
+      function perbaruiKirim() {
+        const adaIsi = pesan.value.trim() || gambarSiap;
+        const tombol = document.getElementById("kirim");
+        tombol.innerHTML = ikon(adaIsi ? "kirim" : "gelombang");
+        tombol.type = adaIsi ? "submit" : "button";
       }
       function simpan() {
         try {
           localStorage.setItem("nevaRiwayat", JSON.stringify(riwayat));
         } catch (e) {
-          // Penyimpanan penuh gara-gara foto: buang foto lama, simpan teksnya saja
           for (const id in riwayat) riwayat[id].forEach((m) => delete m.foto);
           try {
             localStorage.setItem("nevaRiwayat", JSON.stringify(riwayat));
@@ -798,24 +870,86 @@
         document.getElementById("samping").classList.remove("buka");
         document.getElementById("gelap").classList.remove("buka");
       }
-      function aturPin() {
-        const p = prompt("PIN Neva AI:", localStorage.getItem("nevaPin") || "");
-        if (p !== null) localStorage.setItem("nevaPin", p.trim());
-      }
+
+      let setelahPin = null;
       function pin() {
-        let p = localStorage.getItem("nevaPin");
-        if (!p) {
-          p = prompt("Masukkan PIN Neva AI:") || "";
-          localStorage.setItem("nevaPin", p.trim());
+        return (localStorage.getItem("nevaPin") || "").trim();
+      }
+      function tampilPin(pesanError, lanjut) {
+        setelahPin = lanjut || null;
+        document.getElementById("errorPin").textContent = pesanError || "";
+        document.getElementById("layarPin").classList.add("buka");
+        setTimeout(() => document.getElementById("inputPin").focus(), 120);
+      }
+      function aturPin() {
+        tampilPin("");
+      }
+      async function masukPin() {
+        const input = document.getElementById("inputPin");
+        const tombol = document.getElementById("tombolPin");
+        const isi = input.value.trim();
+        if (!isi) {
+          document.getElementById("errorPin").textContent = "PIN belum diisi.";
+          return;
         }
-        return p.trim();
+        tombol.disabled = true;
+        tombol.textContent = "Memeriksa...";
+        try {
+          const r = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: isi, aksi: "cekPin" }),
+          });
+          if (r.ok) {
+            localStorage.setItem("nevaPin", isi);
+            input.value = "";
+            document.getElementById("layarPin").classList.remove("buka");
+            if (setelahPin) {
+              const lanjut = setelahPin;
+              setelahPin = null;
+              lanjut();
+            }
+          } else {
+            document.getElementById("errorPin").textContent =
+              "PIN salah, coba lagi ya.";
+            input.classList.remove("goyang");
+            void input.offsetWidth;
+            input.classList.add("goyang");
+            input.select();
+          }
+        } catch (e) {
+          document.getElementById("errorPin").textContent =
+            "Nggak bisa nyambung ke server, coba lagi.";
+        }
+        tombol.disabled = false;
+        tombol.textContent = "Masuk";
+      }
+      document.getElementById("tombolPin").onclick = masukPin;
+      document.getElementById("inputPin").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") masukPin();
+      });
+      async function cekPinAwal() {
+        if (!pin()) return tampilPin("");
+        try {
+          const r = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: pin(), aksi: "cekPin" }),
+          });
+          if (r.status === 401) {
+            localStorage.removeItem("nevaPin");
+            tampilPin(
+              "PIN yang tersimpan sudah nggak cocok, masukkan lagi ya.",
+            );
+          }
+        } catch (e) {}
       }
 
       function gambar() {
         const k = KARYAWAN[aktif];
         document.getElementById("pilKaryawan").innerHTML =
           ikon(k.ikon) + (aktif === "bimo" ? NAMA_VERSI[versiBimo()] : k.nama);
-        pesan.placeholder = "Tanya " + k.nama + "...";
+        pesan.placeholder = "Tanya Neva AI...";
         document.getElementById("daftarRiwayat").innerHTML = Object.keys(
           KARYAWAN,
         )
@@ -825,9 +959,7 @@
           })
           .join("");
         if (!riwayat[aktif].length) {
-          chat.innerHTML = `<div id="kosong"><div class="logo"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-         <h1>${k.sapa}</h1><p>${k.contoh}</p>
-         <div class="cepat">${k.cepat.map((c) => `<button onclick="kirimCepat(this.textContent)">${c}</button>`).join("")}</div></div>`;
+          chat.innerHTML = `<div id="kosong"><div class="logo"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`;
         } else {
           chat.innerHTML = riwayat[aktif]
             .map((m) =>
@@ -953,8 +1085,8 @@
         if (!file) return;
         const img = new Image();
         img.onload = () => {
-          const besar = kecilkan(img, 1280, 0.82); // yang dikirim ke server
-          const kecil = kecilkan(img, 320, 0.7); // yang disimpan di riwayat
+          const besar = kecilkan(img, 1280, 0.82);
+          const kecil = kecilkan(img, 320, 0.7);
           gambarSiap = {
             mime: "image/jpeg",
             data: besar.substring(besar.indexOf(",") + 1),
@@ -964,6 +1096,7 @@
           p.className = "ada";
           p.innerHTML = `<img src="${kecil}"><span>Foto siap dikirim ke ${KARYAWAN[aktif].nama}</span><button type="button" onclick="buangGambar()">Buang</button>`;
           URL.revokeObjectURL(img.src);
+          perbaruiKirim();
           pesan.focus();
         };
         img.src = URL.createObjectURL(file);
@@ -975,6 +1108,7 @@
           p.className = "";
           p.innerHTML = "";
         }
+        perbaruiKirim();
       }
 
       async function kirim(teks) {
@@ -1013,6 +1147,15 @@
             }),
           });
           const j = await r.json().catch(() => ({}));
+          if (r.status === 401) {
+            localStorage.removeItem("nevaPin");
+            riwayat[aktif].pop();
+            gambarSiap = gambarKirim;
+            simpan();
+            gambar();
+            tampilPin("PIN salah, masukkan lagi ya.", () => kirim(teks));
+            return;
+          }
           riwayat[aktif].push({
             dari: "dia",
             teks:
@@ -1024,7 +1167,7 @@
         } catch (e) {
           riwayat[aktif].push({
             dari: "dia",
-            teks: "Nggak bisa nyambung ke server. Pastikan server lokalnya masih jalan ya.",
+            teks: "Nggak bisa nyambung ke server. Coba lagi sebentar ya.",
           });
         }
         simpan();
@@ -1035,6 +1178,7 @@
         const t = pesan.value;
         pesan.value = "";
         pesan.style.height = "auto";
+        perbaruiKirim();
         kirim(t);
       });
       pesan.addEventListener("keydown", (e) => {
@@ -1046,6 +1190,7 @@
       pesan.addEventListener("input", () => {
         pesan.style.height = "auto";
         pesan.style.height = Math.min(pesan.scrollHeight, 130) + "px";
+        perbaruiKirim();
       });
 
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1069,6 +1214,7 @@
       };
       pasangIkon();
       gambar();
+      cekPinAwal();
     </script>
   </body>
 </html>
