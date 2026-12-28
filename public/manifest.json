@@ -1,0 +1,16 @@
+﻿{
+  "name": "Neva AI",
+  "short_name": "Neva",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,[STRIPPED]",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
+

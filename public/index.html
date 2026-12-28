@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="manifest" href="manifest.json" />
+    <title>Neva AI</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        background: #fff;
+        color: #1c1e21;
+      }
+      button {
+        font-family: inherit;
+        cursor: pointer;
+      }
+      svg {
+        width: 22px;
+        height: 22px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      #app {
+        display: flex;
+        height: 100dvh;
+      }
+      #samping {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(84vw, 340px);
+        background: #fff;
+        z-index: 30;
+        transform: translateX(-105%);
+        transition: 0.25s;
+        padding: calc(14px + env(safe-area-inset-top)) 18px 18px;
+        overflow-y: auto;
+        box-shadow: 0 0 40px #0002;
+      }
+      #samping.buka {
+        transform: none;
+      }
+      #gelap {
+        position: fixed;
+        inset: 0;
+        background: #0006;
+        z-index: 20;
+        display: none;
+      }
+      #gelap.buka {
+        display: block;
+      }
+      .cari {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f0f2f5;
+        border-radius: 999px;
+        padding: 12px 18px;
+        color: #65676b;
+        font-size: 16px;
+        margin-bottom: 22px;
+      }
+      .cari svg {
+        width: 20px;
+        height: 20px;
+      }
+      .menu {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+        background: none;
+        border: 0;
+        padding: 14px 4px;
+        font-size: 16.5px;
+        font-weight: 600;
+        text-align: left;
+        color: #1c1e21;
+      }
+      .judulKecil {
+        color: #65676b;
+        font-weight: 700;
+        font-size: 15px;
+        margin: 26px 4px 8px;
+      }
+      .riwayat {
+        display: block;
+        width: 100%;
+        background: none;
+        border: 0;
+        text-align: left;
+        padding: 12px 4px;
+        font-size: 16px;
+        color: #1c1e21;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .riwayat.aktif {
+        font-weight: 700;
+      }
+      .riwayat small {
+        display: block;
+        color: #65676b;
+        font-size: 13px;
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #bawahSamping {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 30px;
+      }
+      .lingkaran {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: 0;
+        background: #fff;
+        box-shadow: 0 2px 14px #0002;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1c1e21;
+      }
+      #utama {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        position: relative;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: calc(12px + env(safe-area-inset-top)) 16px 10px;
+      }
+      header b {
+        font-size: 19px;
+        font-weight: 600;
+      }
+      .pilKaryawan {
+        margin-left: auto;
+        border: 0;
+        background: #fff;
+        box-shadow: 0 2px 14px #0002;
+        border-radius: 999px;
+        padding: 10px 18px;
+        font-size: 15.5px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .pilKaryawan svg {
+        width: 19px;
+        height: 19px;
+      }
+      #chat {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px 18px 20px;
+      }
+      #kosong {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        text-align: center;
+      }
+      .logo {
+        position: relative;
+        width: 92px;
+        height: 92px;
+      }
+      .logo i {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 24px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(#e879f9, #4f46e5);
+      }
+      .logo i:nth-child(1) {
+        transform: translate(-50%, -95%);
+      }
+      .logo i:nth-child(2) {
+        transform: translate(5%, -80%) rotate(51deg);
+      }
+      .logo i:nth-child(3) {
+        transform: translate(35%, -35%) rotate(103deg);
+      }
+      .logo i:nth-child(4) {
+        transform: translate(5%, 5%) rotate(154deg);
+      }
+      .logo i:nth-child(5) {
+        transform: translate(-50%, 20%) rotate(206deg);
+      }
+      .logo i:nth-child(6) {
+        transform: translate(-105%, 5%) rotate(257deg);
+      }
+      .logo i:nth-child(7) {
+        transform: translate(-135%, -35%) rotate(309deg);
+      }
+      #kosong h1 {
+        font-size: 23px;
+        margin: 0;
+        font-weight: 600;
+      }
+      #kosong p {
+        margin: 0;
+        color: #65676b;
+        font-size: 15px;
+        max-width: 330px;
+        line-height: 1.5;
+      }
+      .cepat {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        max-width: 520px;
+      }
+      .cepat button {
+        border: 1px solid #dddfe2;
+        background: #fff;
+        border-radius: 999px;
+        padding: 9px 15px;
+        font-size: 14.5px;
+      }
+      .baris {
+        display: flex;
+        margin: 14px auto;
+        max-width: 760px;
+      }
+      .baris.saya {
+        justify-content: flex-end;
+      }
+      .isi {
+        max-width: 82%;
+        white-space: pre-wrap;
+        line-height: 1.55;
+        font-size: 16.5px;
+      }
+      .saya .isi {
+        background: #f0f2f5;
+        border-radius: 22px;
+        padding: 11px 17px;
+      }
+      .isi img {
+        max-width: 240px;
+        width: 100%;
+        border-radius: 16px;
+        display: block;
+        margin-bottom: 8px;
+      }
+      .namaDia {
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 5px;
+        color: #4f46e5;
+      }
+      .nulis {
+        color: #65676b;
+      }
+      #bungkusKetik {
+        padding: 8px 14px calc(12px + env(safe-area-inset-bottom));
+      }
+      #pratinjau {
+        display: none;
+        max-width: 760px;
+        margin: 0 auto 10px;
+      }
+      #pratinjau.ada {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      #pratinjau img {
+        width: 64px;
+        height: 64px;
+        object-fit: cover;
+        border-radius: 14px;
+      }
+      #pratinjau span {
+        color: #65676b;
+        font-size: 14px;
+      }
+      #pratinjau button {
+        border: 1px solid #dddfe2;
+        background: #fff;
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 13.5px;
+      }
+      #kotak {
+        max-width: 760px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 28px;
+        box-shadow: 0 4px 28px #0002;
+        padding: 14px 14px 10px;
+      }
+      #pesan {
+        width: 100%;
+        border: 0;
+        outline: 0;
+        resize: none;
+        font: inherit;
+        font-size: 17px;
+        max-height: 130px;
+        padding: 2px 6px;
+      }
+      #pesan::placeholder {
+        color: #65676b;
+      }
+      #barisTombol {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .tombolBulat {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 1px solid #dddfe2;
+        background: #fff;
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1c1e21;
+      }
+      .tombolBulat.merekam {
+        color: #d92d20;
+        border-color: #d92d20;
+      }
+      #instan {
+        margin-left: auto;
+        border: 1px solid #dddfe2;
+        background: #fff;
+        border-radius: 999px;
+        padding: 11px 18px;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #instan svg {
+        width: 18px;
+        height: 18px;
+      }
+      #kirim {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: 0;
+        background: #0a7cff;
+        color: #fff;
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #panelInstan {
+        position: fixed;
+        inset: auto 0 0 0;
+        background: #fff;
+        border-radius: 26px 26px 0 0;
+        box-shadow: 0 -6px 40px #0003;
+        z-index: 40;
+        padding: 14px 20px calc(20px + env(safe-area-inset-bottom));
+        transform: translateY(105%);
+        transition: 0.25s;
+        max-height: 78dvh;
+        overflow-y: auto;
+      }
+      #panelInstan.buka {
+        transform: none;
+      }
+      #panelInstan .pegangan {
+        width: 44px;
+        height: 5px;
+        border-radius: 99px;
+        background: #dddfe2;
+        margin: 0 auto 14px;
+      }
+      #panelInstan h2 {
+        margin: 0 0 4px;
+        font-size: 19px;
+      }
+      #panelInstan p {
+        margin: 0 0 14px;
+        color: #65676b;
+        font-size: 14.5px;
+      }
+      .grupMenu {
+        color: #65676b;
+        font-weight: 700;
+        font-size: 13px;
+        margin: 18px 0 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .daftarMenu {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+      .daftarMenu button {
+        border: 1px solid #dddfe2;
+        background: #fff;
+        border-radius: 16px;
+        padding: 14px;
+        text-align: left;
+        font-size: 15px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        color: #1c1e21;
+      }
+      .daftarMenu button svg {
+        margin-top: 1px;
+        color: #4f46e5;
+      }
+      .daftarMenu button small {
+        display: block;
+        color: #65676b;
+        font-size: 12.5px;
+        margin-top: 3px;
+        line-height: 1.4;
+      }
+      .daftarMenu button.bahaya {
+        color: #d92d20;
+        border-color: #f5c6c0;
+      }
+      .daftarMenu button.bahaya svg {
+        color: #d92d20;
+      }
+      .daftarMenu button.terpilih {
+        border-color: #4f46e5;
+        background: #eef2ff;
+      }
+      @media (min-width: 900px) {
+        #samping {
+          position: static;
+          transform: none;
+          box-shadow: none;
+          border-right: 1px solid #f0f2f5;
+          width: 320px;
+          flex: none;
+        }
+        #gelap {
+          display: none !important;
+        }
+        #hamburger {
+          display: none;
+        }
+        #panelInstan {
+          left: 50%;
+          right: auto;
+          width: min(640px, 94vw);
+          transform: translate(-50%, 105%);
+        }
+        #panelInstan.buka {
+          transform: translate(-50%, 0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="gelap" onclick="tutupMenu()"></div>
+      <aside id="samping">
+        <div class="cari" id="kotakCari"></div>
+        <div id="menuSamping"></div>
+        <div class="judulKecil">Obrolan</div>
+        <div id="daftarRiwayat"></div>
+        <div id="bawahSamping"></div>
+      </aside>
+      <main id="utama">
+        <header>
+          <button
+            class="lingkaran"
+            id="hamburger"
+            onclick="bukaMenu()"
+          ></button>
+          <b>Neva AI</b>
+          <button
+            class="pilKaryawan"
+            id="pilKaryawan"
+            onclick="gantiKaryawan()"
+          ></button>
+        </header>
+        <section id="chat"></section>
+        <div id="bungkusKetik">
+          <div id="pratinjau"></div>
+          <input type="file" id="berkas" accept="image/*" hidden />
+          <form id="kotak">
+            <textarea id="pesan" rows="1" placeholder=""></textarea>
+            <div id="barisTombol">
+              <button
+                type="button"
+                class="tombolBulat"
+                id="tombolPlus"
+                title="Upload foto"
+              ></button>
+              <button type="button" id="instan" onclick="bukaInstan()"></button>
+              <button type="button" class="tombolBulat" id="mic"></button>
+              <button type="submit" id="kirim"></button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+    <div id="panelInstan">
+      <div class="pegangan"></div>
+      <h2 id="judulInstan"></h2>
+      <p id="ketInstan"></p>
+      <div id="isiInstan"></div>
+    </div>
+
+    <script>
+      const IKON = {
+        cari: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+        tulis:
+          '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+        dompet:
+          '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+        pesan:
+          '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>',
+        kotak:
+          '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+        atur: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
+        menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        kilat: '<path d="M13 2 3 14h7l-1 8 10-12h-7Z"/>',
+        mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/>',
+        kirim: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+        keluar:
+          '<circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 8v8"/>',
+        masuk:
+          '<circle cx="12" cy="12" r="10"/><path d="m8 12 4 4 4-4M12 16V8"/>',
+        sampah:
+          '<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>',
+        daftar:
+          '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+        grafik: '<path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/>',
+        struk:
+          '<path d="M5 2h14v20l-2.3-1.5L14.3 22l-2.3-1.5L9.7 22l-2.4-1.5L5 22Z"/><path d="M9 7h6M9 11h6"/>',
+        kalender:
+          '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+        jam: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+        pin: '<path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3Z"/>',
+        cek: '<circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 5-5"/>',
+        otak: '<path d="M12 5a3 3 0 1 0-6 0 3 3 0 0 0-2 5.2A3.5 3.5 0 0 0 6 17a3 3 0 0 0 6 2Z"/><path d="M12 5a3 3 0 1 1 6 0 3 3 0 0 1 2 5.2A3.5 3.5 0 0 1 18 17a3 3 0 0 1-6 2Z"/>',
+        senyum:
+          '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',
+        ukur: '<path d="M12 15l3.5-3.5"/><path d="M20.2 16a9 9 0 1 0-16.4 0"/>',
+        sapu: '<path d="m13 11 8-8"/><path d="M14.5 12.5 20 18a2.1 2.1 0 0 1-3 3l-5.5-5.5"/><path d="m5 11 4-4 6 6-4 4a5.7 5.7 0 0 1-8 0l2-6Z"/>',
+      };
+      const ikon = (n) => `<svg viewBox="0 0 24 24">${IKON[n] || ""}</svg>`;
+
+      const KARYAWAN = {
+        rani: {
+          nama: "Rani",
+          ikon: "dompet",
+          sapa: "Halo, aku Rani. Catat keuanganmu di sini ya.",
+          contoh:
+            "Contoh: kopi 15k, gaji masuk 4.500.000. Atau ketuk tombol + buat upload foto struk.",
+          cepat: ["menu", "saldo", "rekap", "laporan bulan ini", "list utang"],
+        },
+        bimo: {
+          nama: "Bimo",
+          ikon: "pesan",
+          sapa: "Halo, aku Bimo. Mau ngobrol atau minta dibikinin apa?",
+          contoh:
+            "Tanya apa aja, aku paham. Bisa juga upload gambar lewat tombol +. Versi Bimo diganti di menu Instan.",
+          cepat: [],
+        },
+      };
+      const NAMA_VERSI = {
+        cepat: "Bimo Cepat",
+        pintar: "Bimo Pintar",
+        lucu: "Bimo Lucu",
+      };
+      const MENU_INSTAN = {
+        rani: {
+          judul: "Menu Rani",
+          ket: "Semua yang bisa Rani lakukan. Ketuk salah satu.",
+          grup: [
+            [
+              "Catat transaksi",
+              [
+                [
+                  "keluar",
+                  "Catat pengeluaran",
+                  "Contoh: kopi 15k",
+                  "isi:kopi 15k",
+                ],
+                [
+                  "masuk",
+                  "Catat pemasukan",
+                  "Contoh: gaji masuk 4.500.000",
+                  "isi:gaji masuk 4.500.000",
+                ],
+                [
+                  "struk",
+                  "Upload foto struk",
+                  "Rani baca totalnya sendiri",
+                  "upload",
+                ],
+                [
+                  "sampah",
+                  "Hapus terakhir",
+                  "Batalkan catatan terakhir",
+                  "hapus terakhir",
+                ],
+                ["daftar", "Menu lengkap", "Semua perintah Rani", "menu"],
+              ],
+            ],
+            [
+              "Laporan",
+              [
+                ["dompet", "Saldo", "Sisa uang keseluruhan", "saldo"],
+                [
+                  "struk",
+                  "Rekap hari ini",
+                  "Masuk, keluar, dan detailnya",
+                  "rekap",
+                ],
+                [
+                  "kalender",
+                  "Laporan bulan ini",
+                  "Ringkasan sebulan",
+                  "laporan bulan ini",
+                ],
+                [
+                  "grafik",
+                  "List pengeluaran",
+                  "Pengeluaran terakhir",
+                  "list pengeluaran",
+                ],
+                [
+                  "masuk",
+                  "List pemasukan",
+                  "Pemasukan terakhir",
+                  "list pemasukan",
+                ],
+                ["jam", "Catatan terakhir", "Semua transaksi terakhir", "list"],
+              ],
+            ],
+            [
+              "Utang piutang",
+              [
+                [
+                  "pin",
+                  "Catat utang",
+                  "Contoh: utang ke Budi 50k",
+                  "isi:utang ke Budi 50k",
+                ],
+                [
+                  "pin",
+                  "Catat piutang",
+                  "Contoh: piutang Budi 50k",
+                  "isi:piutang Budi 50k",
+                ],
+                [
+                  "cek",
+                  "Tandai lunas",
+                  "Contoh: lunas utang Budi",
+                  "isi:lunas utang Budi",
+                ],
+                ["daftar", "List utang", "Yang belum lunas", "list utang"],
+              ],
+            ],
+            [
+              "Lainnya",
+              [
+                [
+                  "sapu",
+                  "Hapus semua riwayat chat",
+                  "Chat di layar hilang, catatan keuangan tetap aman",
+                  "hapus-riwayat",
+                  "bahaya",
+                ],
+              ],
+            ],
+          ],
+        },
+        bimo: {
+          judul: "Menu Bimo",
+          ket: "Pilih mau ngobrol sama Bimo versi yang mana.",
+          grup: [
+            [
+              "Versi Bimo",
+              [
+                [
+                  "kilat",
+                  "Bimo Cepat",
+                  "Ngebut, limit 100/hari",
+                  "versi:cepat",
+                ],
+                [
+                  "otak",
+                  "Bimo Pintar",
+                  "Mikir dalam, limit 30/hari",
+                  "versi:pintar",
+                ],
+                ["senyum", "Bimo Lucu", "Kocak, limit 100/hari", "versi:lucu"],
+                ["ukur", "Cek limit", "Sisa chat semua versi", "limit"],
+              ],
+            ],
+            [
+              "Lainnya",
+              [
+                [
+                  "sapu",
+                  "Hapus semua riwayat chat",
+                  "Chat dengan Bimo di layar hilang",
+                  "hapus-riwayat",
+                  "bahaya",
+                ],
+              ],
+            ],
+          ],
+        },
+      };
+      let aktif = localStorage.getItem("nevaAktif") || "bimo";
+      let riwayat = JSON.parse(
+        localStorage.getItem("nevaRiwayat") || '{"rani":[],"bimo":[]}',
+      );
+      let gambarSiap = null;
+      const chat = document.getElementById("chat"),
+        pesan = document.getElementById("pesan");
+      const versiBimo = () => localStorage.getItem("nevaVersiBimo") || "cepat";
+
+      function pasangIkon() {
+        document.getElementById("kotakCari").innerHTML =
+          ikon("cari") + "Cari obrolan";
+        document.getElementById("menuSamping").innerHTML =
+          `<button class="menu" onclick="obrolanBaru()">${ikon("tulis")}Obrolan baru</button>
+         <button class="menu" onclick="pilih('rani')">${ikon("dompet")}Rani (Keuangan)</button>
+         <button class="menu" onclick="pilih('bimo')">${ikon("pesan")}Bimo (Chat AI)</button>
+         <button class="menu" onclick="pilih('rani');setTimeout(bukaInstan,50)">${ikon("kotak")}Menu Instan</button>`;
+        document.getElementById("bawahSamping").innerHTML =
+          `<button class="lingkaran" title="Pengaturan" onclick="aturPin()">${ikon("atur")}</button>`;
+        document.getElementById("hamburger").innerHTML = ikon("menu");
+        document.getElementById("tombolPlus").innerHTML = ikon("plus");
+        document.getElementById("tombolPlus").onclick = () =>
+          document.getElementById("berkas").click();
+        document.getElementById("instan").innerHTML = ikon("kilat") + "Instan";
+        document.getElementById("mic").innerHTML = ikon("mic");
+        document.getElementById("kirim").innerHTML = ikon("kirim");
+      }
+      function simpan() {
+        try {
+          localStorage.setItem("nevaRiwayat", JSON.stringify(riwayat));
+        } catch (e) {
+          // Penyimpanan penuh gara-gara foto: buang foto lama, simpan teksnya saja
+          for (const id in riwayat) riwayat[id].forEach((m) => delete m.foto);
+          try {
+            localStorage.setItem("nevaRiwayat", JSON.stringify(riwayat));
+          } catch (e2) {}
+        }
+        localStorage.setItem("nevaAktif", aktif);
+      }
+      function bukaMenu() {
+        document.getElementById("samping").classList.add("buka");
+        document.getElementById("gelap").classList.add("buka");
+      }
+      function tutupMenu() {
+        document.getElementById("samping").classList.remove("buka");
+        document.getElementById("gelap").classList.remove("buka");
+      }
+      function aturPin() {
+        const p = prompt("PIN Neva AI:", localStorage.getItem("nevaPin") || "");
+        if (p !== null) localStorage.setItem("nevaPin", p.trim());
+      }
+      function pin() {
+        let p = localStorage.getItem("nevaPin");
+        if (!p) {
+          p = prompt("Masukkan PIN Neva AI:") || "";
+          localStorage.setItem("nevaPin", p.trim());
+        }
+        return p.trim();
+      }
+
+      function gambar() {
+        const k = KARYAWAN[aktif];
+        document.getElementById("pilKaryawan").innerHTML =
+          ikon(k.ikon) + (aktif === "bimo" ? NAMA_VERSI[versiBimo()] : k.nama);
+        pesan.placeholder = "Tanya " + k.nama + "...";
+        document.getElementById("daftarRiwayat").innerHTML = Object.keys(
+          KARYAWAN,
+        )
+          .map((id) => {
+            const akhir = riwayat[id][riwayat[id].length - 1];
+            return `<button class="riwayat ${id === aktif ? "aktif" : ""}" onclick="pilih('${id}')">${KARYAWAN[id].nama} (${id === "rani" ? "Keuangan" : "Chat AI"})<small>${akhir ? akhir.teks.replace(/</g, "&lt;") : "Belum ada obrolan"}</small></button>`;
+          })
+          .join("");
+        if (!riwayat[aktif].length) {
+          chat.innerHTML = `<div id="kosong"><div class="logo"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+         <h1>${k.sapa}</h1><p>${k.contoh}</p>
+         <div class="cepat">${k.cepat.map((c) => `<button onclick="kirimCepat(this.textContent)">${c}</button>`).join("")}</div></div>`;
+        } else {
+          chat.innerHTML = riwayat[aktif]
+            .map((m) =>
+              m.dari === "saya"
+                ? `<div class="baris saya"><div class="isi">${m.foto ? `<img src="${m.foto}">` : ""}<span></span></div></div>`
+                : `<div class="baris dia"><div class="isi"><div class="namaDia">${aktif === "bimo" ? NAMA_VERSI[versiBimo()] : k.nama}</div><span></span></div></div>`,
+            )
+            .join("");
+          [...chat.querySelectorAll(".isi")].forEach((el, i) => {
+            el.querySelector("span").textContent = riwayat[aktif][i].teks;
+          });
+        }
+        chat.scrollTop = chat.scrollHeight;
+      }
+      function pilih(id) {
+        aktif = id;
+        buangGambar();
+        simpan();
+        gambar();
+        tutupMenu();
+        pesan.focus();
+      }
+      function gantiKaryawan() {
+        pilih(aktif === "rani" ? "bimo" : "rani");
+      }
+      function obrolanBaru() {
+        riwayat[aktif] = [];
+        simpan();
+        gambar();
+        tutupMenu();
+        pesan.focus();
+      }
+      function kirimCepat(teks) {
+        kirim(teks);
+      }
+
+      function bukaInstan() {
+        const m = MENU_INSTAN[aktif];
+        document.getElementById("judulInstan").textContent = m.judul;
+        document.getElementById("ketInstan").textContent = m.ket;
+        document.getElementById("isiInstan").innerHTML = m.grup
+          .map(
+            ([g, items]) =>
+              `<div class="grupMenu">${g}</div><div class="daftarMenu">` +
+              items
+                .map(([ic, nama, ket, aksi, kelas]) => {
+                  const terpilih =
+                    aksi === "versi:" + versiBimo() ? " terpilih" : "";
+                  return `<button class="${kelas || ""}${terpilih}" onclick="pilihInstan('${aksi}')">${ikon(ic)}<span>${nama}<small>${ket}</small></span></button>`;
+                })
+                .join("") +
+              `</div>`,
+          )
+          .join("");
+        document.getElementById("panelInstan").classList.add("buka");
+      }
+      function tutupInstan() {
+        document.getElementById("panelInstan").classList.remove("buka");
+      }
+      function pilihInstan(aksi) {
+        tutupInstan();
+        if (aksi === "upload") {
+          document.getElementById("berkas").click();
+          return;
+        }
+        if (aksi.startsWith("versi:")) {
+          const v = aksi.slice(6);
+          localStorage.setItem("nevaVersiBimo", v);
+          riwayat.bimo.push({
+            dari: "dia",
+            teks: "Oke, sekarang kamu lagi ngobrol sama " + NAMA_VERSI[v] + ".",
+          });
+          simpan();
+          gambar();
+          return;
+        }
+        if (aksi === "hapus-riwayat") {
+          const nama = KARYAWAN[aktif].nama;
+          const yakin = confirm(
+            "Hapus semua riwayat chat dengan " +
+              nama +
+              "?\n\nChat di layar akan hilang." +
+              (aktif === "rani"
+                ? "\nCatatan keuangan dan saldo tetap aman, tidak ikut terhapus."
+                : ""),
+          );
+          if (!yakin) return;
+          riwayat[aktif] = [];
+          simpan();
+          gambar();
+          return;
+        }
+        if (aksi.startsWith("isi:")) {
+          pesan.value = aksi.slice(4);
+          pesan.dispatchEvent(new Event("input"));
+          pesan.focus();
+          pesan.setSelectionRange(pesan.value.length, pesan.value.length);
+        } else kirimCepat(aksi);
+      }
+      document.addEventListener("click", (e) => {
+        const panel = document.getElementById("panelInstan");
+        if (
+          panel.classList.contains("buka") &&
+          !panel.contains(e.target) &&
+          !document.getElementById("instan").contains(e.target)
+        )
+          tutupInstan();
+      });
+
+      function kecilkan(img, maks, kualitas) {
+        const skala = Math.min(1, maks / Math.max(img.width, img.height));
+        const kanvas = document.createElement("canvas");
+        kanvas.width = Math.round(img.width * skala);
+        kanvas.height = Math.round(img.height * skala);
+        kanvas
+          .getContext("2d")
+          .drawImage(img, 0, 0, kanvas.width, kanvas.height);
+        return kanvas.toDataURL("image/jpeg", kualitas);
+      }
+      document.getElementById("berkas").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          const besar = kecilkan(img, 1280, 0.82); // yang dikirim ke server
+          const kecil = kecilkan(img, 320, 0.7); // yang disimpan di riwayat
+          gambarSiap = {
+            mime: "image/jpeg",
+            data: besar.substring(besar.indexOf(",") + 1),
+            pratinjau: kecil,
+          };
+          const p = document.getElementById("pratinjau");
+          p.className = "ada";
+          p.innerHTML = `<img src="${kecil}"><span>Foto siap dikirim ke ${KARYAWAN[aktif].nama}</span><button type="button" onclick="buangGambar()">Buang</button>`;
+          URL.revokeObjectURL(img.src);
+          pesan.focus();
+        };
+        img.src = URL.createObjectURL(file);
+      });
+      function buangGambar() {
+        gambarSiap = null;
+        const p = document.getElementById("pratinjau");
+        if (p) {
+          p.className = "";
+          p.innerHTML = "";
+        }
+      }
+
+      async function kirim(teks) {
+        teks = (teks || "").trim();
+        if (!teks && !gambarSiap) return;
+        const gambarKirim = gambarSiap;
+        buangGambar();
+        const sebelumnya = riwayat[aktif]
+          .slice(-10)
+          .map((m) => ({ dari: m.dari, teks: m.teks }));
+        riwayat[aktif].push({
+          dari: "saya",
+          teks: teks || (aktif === "rani" ? "[foto struk]" : "[foto]"),
+          foto: gambarKirim ? gambarKirim.pratinjau : undefined,
+        });
+        simpan();
+        gambar();
+        const tunggu = document.createElement("div");
+        tunggu.className = "baris dia";
+        tunggu.innerHTML = `<div class="isi"><div class="namaDia">${aktif === "bimo" ? NAMA_VERSI[versiBimo()] : KARYAWAN[aktif].nama}</div><span class="nulis">${gambarKirim && aktif === "rani" ? "membaca struk..." : "sedang mengetik..."}</span></div>`;
+        chat.appendChild(tunggu);
+        chat.scrollTop = chat.scrollHeight;
+        try {
+          const r = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              karyawan: aktif,
+              pesan: teks,
+              pin: pin(),
+              riwayat: sebelumnya,
+              versi: versiBimo(),
+              gambar: gambarKirim
+                ? { mime: gambarKirim.mime, data: gambarKirim.data }
+                : null,
+            }),
+          });
+          const j = await r.json().catch(() => ({}));
+          riwayat[aktif].push({
+            dari: "dia",
+            teks:
+              j.balasan ||
+              j.reply ||
+              j.error ||
+              "Maaf, jawabannya kosong. Coba lagi ya.",
+          });
+        } catch (e) {
+          riwayat[aktif].push({
+            dari: "dia",
+            teks: "Nggak bisa nyambung ke server. Pastikan server lokalnya masih jalan ya.",
+          });
+        }
+        simpan();
+        gambar();
+      }
+      document.getElementById("kotak").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const t = pesan.value;
+        pesan.value = "";
+        pesan.style.height = "auto";
+        kirim(t);
+      });
+      pesan.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          document.getElementById("kotak").requestSubmit();
+        }
+      });
+      pesan.addEventListener("input", () => {
+        pesan.style.height = "auto";
+        pesan.style.height = Math.min(pesan.scrollHeight, 130) + "px";
+      });
+
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      document.getElementById("mic").onclick = () => {
+        if (!SR) {
+          alert("Browser ini belum mendukung suara. Coba pakai Chrome ya.");
+          return;
+        }
+        const r = new SR();
+        r.lang = "id-ID";
+        r.interimResults = false;
+        const tombol = document.getElementById("mic");
+        tombol.classList.add("merekam");
+        r.onresult = (e) => {
+          pesan.value = e.results[0][0].transcript;
+          pesan.dispatchEvent(new Event("input"));
+          pesan.focus();
+        };
+        r.onend = () => tombol.classList.remove("merekam");
+        r.start();
+      };
+      pasangIkon();
+      gambar();
+    </script>
+  </body>
+</html>
