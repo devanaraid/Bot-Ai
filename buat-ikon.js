@@ -49,8 +49,8 @@ function jarakGaris(u, v, x1, y1, x2, y2) {
 function warnaDi(u, v) {
   const r = Math.hypot(u, v);
   const sudut = Math.atan2(v, u);
-  const batas = 0.355 + 0.055 * Math.cos(6 * sudut + r * 5.5);
-  let c = [0, 0, 0, 0];
+  const batas = 0.335 + 0.055 * Math.cos(6 * sudut + r * 5.5);
+  let c = [255, 255, 255, 255];
   if (r < batas) {
     const jalur = (((6 * (sudut / (Math.PI * 2)) + r * 1.9) % 1) + 1) % 1;
     if (jalur > 0.09) c = [...warnaSudut(sudut + r * 1.4), 255];
@@ -60,7 +60,7 @@ function warnaDi(u, v) {
     jarakGaris(u, v, -0.088, -0.128, 0.088, 0.128),
     jarakGaris(u, v, 0.088, -0.128, 0.088, 0.128),
   );
-  if (n < 0.029) c = [0, 0, 0, 0];
+  if (n < 0.029) c = [255, 255, 255, 255];
   return c;
 }
 function ikon(ukuran, nama) {
