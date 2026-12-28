@@ -48,6 +48,57 @@
         stroke-linejoin: round;
         flex: none;
       }
+      #layarSplash {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        transition: opacity 0.45s;
+      }
+      #layarSplash.hilang {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #layarSplash img {
+        width: 110px;
+        height: 110px;
+        border-radius: 32px;
+        object-fit: cover;
+        animation: logoMuter 1.15s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+      }
+      #layarSplash b {
+        font-size: 22px;
+        font-weight: 600;
+        animation: muncul 0.6s 0.35s both;
+      }
+      @keyframes logoMuter {
+        0% {
+          transform: rotate(-160deg) scale(0.55);
+          opacity: 0;
+        }
+        60% {
+          opacity: 1;
+        }
+        100% {
+          transform: rotate(0) scale(1);
+          opacity: 1;
+        }
+      }
+      @keyframes muncul {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
       #app {
         display: flex;
         height: 100dvh;
@@ -115,20 +166,30 @@
         font-size: 15px;
         margin: 26px 4px 8px;
       }
+      .barisRiwayat {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        border-radius: 14px;
+      }
+      .barisRiwayat.aktif {
+        background: #f0f2f5;
+      }
       .riwayat {
+        flex: 1;
+        min-width: 0;
         display: block;
-        width: 100%;
         background: none;
         border: 0;
         text-align: left;
-        padding: 12px 4px;
+        padding: 12px 4px 12px 10px;
         font-size: 16px;
         color: #1c1e21;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      .riwayat.aktif {
+      .barisRiwayat.aktif .riwayat {
         font-weight: 700;
       }
       .riwayat small {
@@ -139,6 +200,28 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+      .aksiKecil {
+        width: 38px;
+        height: 38px;
+        border: 0;
+        background: none;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #65676b;
+        flex: none;
+      }
+      .aksiKecil svg {
+        width: 18px;
+        height: 18px;
+      }
+      .aksiKecil.nyala {
+        color: #4f46e5;
+      }
+      .aksiKecil.nyala svg {
+        fill: currentColor;
       }
       #bawahSamping {
         display: flex;
@@ -621,12 +704,16 @@
     </style>
   </head>
   <body>
+    <div id="layarSplash">
+      <img src="/icon-512.png" alt="Neva AI" />
+      <b>Neva AI</b>
+    </div>
     <div id="app">
       <div id="gelap" onclick="tutupMenu()"></div>
       <aside id="samping">
         <div class="cari" id="kotakCari"></div>
         <div id="menuSamping"></div>
-        <div class="judulKecil">Obrolan</div>
+        <div class="judulKecil" id="judulObrolan">Obrolan</div>
         <div id="daftarRiwayat"></div>
         <div id="bawahSamping"></div>
       </aside>
@@ -846,9 +933,9 @@
               [
                 [
                   "sapu",
-                  "Hapus semua riwayat chat",
-                  "Chat di layar hilang, catatan keuangan tetap aman",
-                  "hapus-riwayat",
+                  "Hapus obrolan ini",
+                  "Cuma obrolan ini yang hilang, catatan keuangan tetap aman",
+                  "hapus-obrolan",
                   "bahaya",
                 ],
               ],
@@ -888,9 +975,9 @@
               [
                 [
                   "sapu",
-                  "Hapus semua riwayat chat",
-                  "Chat dengan Bimo di layar hilang",
-                  "hapus-riwayat",
+                  "Hapus obrolan ini",
+                  "Cuma obrolan ini yang hilang, obrolan lain aman",
+                  "hapus-obrolan",
                   "bahaya",
                 ],
               ],
@@ -899,9 +986,36 @@
         },
       };
       let aktif = localStorage.getItem("nevaAktif") || "bimo";
-      let riwayat = JSON.parse(
-        localStorage.getItem("nevaRiwayat") || '{"rani":[],"bimo":[]}',
-      );
+      const buatUtas = (pesanAwal) => ({
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+        judul: "Obrolan baru",
+        semat: false,
+        waktu: Date.now(),
+        pesan: pesanAwal || [],
+      });
+      let obrolan = JSON.parse(localStorage.getItem("nevaObrolan") || "null");
+      if (!obrolan) {
+        const lama = JSON.parse(
+          localStorage.getItem("nevaRiwayat") || '{"rani":[],"bimo":[]}',
+        );
+        obrolan = { rani: [], bimo: [] };
+        for (const id in obrolan) {
+          const utas = buatUtas(lama[id] || []);
+          const pertama = utas.pesan.find((m) => m.dari === "saya");
+          if (pertama) utas.judul = pertama.teks.slice(0, 42);
+          obrolan[id].push(utas);
+        }
+      }
+      let aktifUtas = JSON.parse(localStorage.getItem("nevaAktifUtas") || "{}");
+      for (const id in obrolan) {
+        if (!obrolan[id].length) obrolan[id].push(buatUtas());
+        if (!obrolan[id].some((u) => u.id === aktifUtas[id]))
+          aktifUtas[id] = obrolan[id][0].id;
+      }
+      const utasAktif = () =>
+        obrolan[aktif].find((u) => u.id === aktifUtas[aktif]) ||
+        obrolan[aktif][0];
+      const pesanAktif = () => utasAktif().pesan;
       let gambarSiap = null,
         promptInstall = null,
         aksiDialog = null;
@@ -910,6 +1024,7 @@
       const versiBimo = () => localStorage.getItem("nevaVersiBimo") || "cepat";
       const namaAktif = () =>
         aktif === "bimo" ? NAMA_VERSI[versiBimo()] : KARYAWAN[aktif].nama;
+      const aman = (t) => t.replace(/</g, "&lt;");
       function tanyaDialog(judul, isi, teksTombol, aksi, merah) {
         document.getElementById("judulDialog").textContent = judul;
         document.getElementById("isiDialog").textContent = isi;
@@ -992,14 +1107,16 @@
       }
       function simpan() {
         try {
-          localStorage.setItem("nevaRiwayat", JSON.stringify(riwayat));
+          localStorage.setItem("nevaObrolan", JSON.stringify(obrolan));
         } catch (e) {
-          for (const id in riwayat) riwayat[id].forEach((m) => delete m.foto);
+          for (const id in obrolan)
+            obrolan[id].forEach((u) => u.pesan.forEach((m) => delete m.foto));
           try {
-            localStorage.setItem("nevaRiwayat", JSON.stringify(riwayat));
+            localStorage.setItem("nevaObrolan", JSON.stringify(obrolan));
           } catch (e2) {}
         }
         localStorage.setItem("nevaAktif", aktif);
+        localStorage.setItem("nevaAktifUtas", JSON.stringify(aktifUtas));
       }
       function bukaMenu() {
         document.getElementById("samping").classList.add("buka");
@@ -1087,18 +1204,26 @@
         document.getElementById("pilKaryawan").innerHTML =
           ikon(k.ikon) + namaAktif();
         pesan.placeholder = "Tanya Neva AI...";
-        document.getElementById("daftarRiwayat").innerHTML = Object.keys(
-          KARYAWAN,
-        )
-          .map((id) => {
-            const akhir = riwayat[id][riwayat[id].length - 1];
-            return `<button class="riwayat ${id === aktif ? "aktif" : ""}" onclick="pilih('${id}')">${KARYAWAN[id].nama} (${id === "rani" ? "Keuangan" : "Chat AI"})<small>${akhir ? akhir.teks.replace(/</g, "&lt;") : "Belum ada obrolan"}</small></button>`;
+        document.getElementById("judulObrolan").textContent =
+          "Obrolan " + k.nama;
+        const urut = [...obrolan[aktif]].sort(
+          (a, b) => b.semat - a.semat || b.waktu - a.waktu,
+        );
+        document.getElementById("daftarRiwayat").innerHTML = urut
+          .map((u) => {
+            const akhir = u.pesan[u.pesan.length - 1];
+            return `<div class="barisRiwayat ${u.id === aktifUtas[aktif] ? "aktif" : ""}">
+            <button class="riwayat" onclick="bukaUtas('${u.id}')">${aman(u.judul)}<small>${akhir ? aman(akhir.teks) : "Belum ada pesan"}</small></button>
+            <button class="aksiKecil ${u.semat ? "nyala" : ""}" title="${u.semat ? "Lepas sematan" : "Sematkan"}" onclick="sematkanUtas('${u.id}')">${ikon("pin")}</button>
+            <button class="aksiKecil" title="Hapus obrolan ini" onclick="hapusUtas('${u.id}')">${ikon("sampah")}</button>
+          </div>`;
           })
           .join("");
-        if (!riwayat[aktif].length)
+        const daftar = pesanAktif();
+        if (!daftar.length)
           chat.innerHTML = `<div id="kosong"><img class="logo" src="/icon-512.png" alt="Neva AI"></div>`;
         else {
-          chat.innerHTML = riwayat[aktif]
+          chat.innerHTML = daftar
             .map((m) =>
               m.dari === "saya"
                 ? `<div class="baris saya"><div class="isi">${m.foto ? `<img src="${m.foto}">` : ""}<span></span></div></div>`
@@ -1106,7 +1231,7 @@
             )
             .join("");
           [...chat.querySelectorAll(".isi")].forEach((el, i) => {
-            el.querySelector("span").textContent = riwayat[aktif][i].teks;
+            el.querySelector("span").textContent = daftar[i].teks;
           });
         }
         chat.scrollTop = chat.scrollHeight;
@@ -1122,8 +1247,56 @@
       function gantiKaryawan() {
         pilih(aktif === "rani" ? "bimo" : "rani");
       }
+      function bukaUtas(id) {
+        aktifUtas[aktif] = id;
+        buangGambar();
+        simpan();
+        gambar();
+        tutupMenu();
+        pesan.focus();
+      }
+      function sematkanUtas(id) {
+        const u = obrolan[aktif].find((x) => x.id === id);
+        if (u) {
+          u.semat = !u.semat;
+          simpan();
+          gambar();
+        }
+      }
+      function hapusUtas(id) {
+        const u = obrolan[aktif].find((x) => x.id === id);
+        if (!u) return;
+        tanyaDialog(
+          "Hapus obrolan ini?",
+          '"' +
+            u.judul +
+            '" akan hilang.' +
+            (u.semat
+              ? "\nObrolan ini lagi disematkan, yakin mau dihapus?"
+              : "") +
+            "\nObrolan lain tetap aman." +
+            (aktif === "rani"
+              ? "\nCatatan keuangan dan saldo juga tetap aman."
+              : ""),
+          "Hapus",
+          () => {
+            obrolan[aktif] = obrolan[aktif].filter((x) => x.id !== id);
+            if (!obrolan[aktif].length) obrolan[aktif].push(buatUtas());
+            if (aktifUtas[aktif] === id)
+              aktifUtas[aktif] = obrolan[aktif][0].id;
+            simpan();
+            gambar();
+          },
+          true,
+        );
+      }
       function obrolanBaru() {
-        riwayat[aktif] = [];
+        if (pesanAktif().length) {
+          const utas = buatUtas();
+          obrolan[aktif].unshift(utas);
+          aktifUtas[aktif] = utas.id;
+        }
+        buangGambar();
         simpan();
         gambar();
         tutupMenu();
@@ -1160,32 +1333,18 @@
         if (aksi.startsWith("versi:")) {
           const v = aksi.slice(6);
           localStorage.setItem("nevaVersiBimo", v);
-          riwayat.bimo.push({
+          pesanAktif().push({
             dari: "dia",
             nama: NAMA_VERSI[v],
             teks: "Oke, sekarang kamu lagi ngobrol sama " + NAMA_VERSI[v] + ".",
           });
+          utasAktif().waktu = Date.now();
           simpan();
           gambar();
           return;
         }
-        if (aksi === "hapus-riwayat") {
-          tanyaDialog(
-            "Hapus riwayat chat?",
-            "Semua chat dengan " +
-              KARYAWAN[aktif].nama +
-              " di layar akan hilang." +
-              (aktif === "rani"
-                ? "\nCatatan keuangan dan saldo tetap aman, tidak ikut terhapus."
-                : ""),
-            "Hapus",
-            () => {
-              riwayat[aktif] = [];
-              simpan();
-              gambar();
-            },
-            true,
-          );
+        if (aksi === "hapus-obrolan") {
+          hapusUtas(aktifUtas[aktif]);
           return;
         }
         if (aksi.startsWith("isi:")) {
@@ -1249,16 +1408,21 @@
         teks = (teks || "").trim();
         if (!teks && !gambarSiap) return;
         const gambarKirim = gambarSiap,
-          namaKirim = namaAktif();
+          namaKirim = namaAktif(),
+          utas = utasAktif(),
+          daftar = utas.pesan;
         buangGambar();
-        const sebelumnya = riwayat[aktif]
+        const sebelumnya = daftar
           .slice(-10)
           .map((m) => ({ dari: m.dari, teks: m.teks }));
-        riwayat[aktif].push({
+        daftar.push({
           dari: "saya",
           teks: teks || (aktif === "rani" ? "[foto struk]" : "[foto]"),
           foto: gambarKirim ? gambarKirim.pratinjau : undefined,
         });
+        if (utas.judul === "Obrolan baru" && teks)
+          utas.judul = teks.slice(0, 42);
+        utas.waktu = Date.now();
         simpan();
         gambar();
         const tunggu = document.createElement("div");
@@ -1284,14 +1448,14 @@
           const j = await r.json().catch(() => ({}));
           if (r.status === 401) {
             localStorage.removeItem("nevaPin");
-            riwayat[aktif].pop();
+            daftar.pop();
             gambarSiap = gambarKirim;
             simpan();
             gambar();
             tampilPin("PIN salah, masukkan lagi ya.", () => kirim(teks));
             return;
           }
-          riwayat[aktif].push({
+          daftar.push({
             dari: "dia",
             nama: namaKirim,
             teks:
@@ -1301,12 +1465,13 @@
               "Maaf, jawabannya kosong. Coba lagi ya.",
           });
         } catch (e) {
-          riwayat[aktif].push({
+          daftar.push({
             dari: "dia",
             nama: namaKirim,
             teks: "Nggak bisa nyambung ke server. Coba lagi sebentar ya.",
           });
         }
+        utas.waktu = Date.now();
         simpan();
         gambar();
       }
@@ -1355,6 +1520,11 @@
       pasangIkon();
       gambar();
       cekPinAwal();
+      setTimeout(() => {
+        const splash = document.getElementById("layarSplash");
+        splash.classList.add("hilang");
+        setTimeout(() => splash.remove(), 500);
+      }, 1250);
       if ("serviceWorker" in navigator)
         window.addEventListener("load", () =>
           navigator.serviceWorker.register("/sw.js").catch(() => {}),
