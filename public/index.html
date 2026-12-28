@@ -251,7 +251,38 @@
         color: #4f46e5;
       }
       .nulis {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
         color: #65676b;
+      }
+      .muter {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        flex: none;
+        background: conic-gradient(
+          from 0deg,
+          transparent 0 25%,
+          #e879f9 55%,
+          #4f46e5 100%
+        );
+        -webkit-mask: radial-gradient(
+          farthest-side,
+          transparent calc(100% - 4px),
+          #000 calc(100% - 3px)
+        );
+        mask: radial-gradient(
+          farthest-side,
+          transparent calc(100% - 4px),
+          #000 calc(100% - 3px)
+        );
+        animation: putar 0.8s linear infinite;
+      }
+      @keyframes putar {
+        to {
+          transform: rotate(360deg);
+        }
       }
       #bungkusKetik {
         padding: 8px 12px calc(14px + env(safe-area-inset-bottom));
@@ -612,7 +643,6 @@
         <button id="tombolPin" type="button">Masuk</button>
       </div>
     </div>
-
     <script>
       const IKON = {
         cari: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
@@ -656,7 +686,6 @@
           '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
       };
       const ikon = (n) => `<svg viewBox="0 0 24 24">${IKON[n] || ""}</svg>`;
-
       const KARYAWAN = {
         rani: { nama: "Rani", ikon: "dompet" },
         bimo: { nama: "Bimo", ikon: "pesan" },
@@ -812,14 +841,13 @@
       let riwayat = JSON.parse(
         localStorage.getItem("nevaRiwayat") || '{"rani":[],"bimo":[]}',
       );
-      let gambarSiap = null;
-      let promptInstall = null;
+      let gambarSiap = null,
+        promptInstall = null;
       const chat = document.getElementById("chat"),
         pesan = document.getElementById("pesan");
       const versiBimo = () => localStorage.getItem("nevaVersiBimo") || "cepat";
       const namaAktif = () =>
         aktif === "bimo" ? NAMA_VERSI[versiBimo()] : KARYAWAN[aktif].nama;
-
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         promptInstall = e;
@@ -843,7 +871,6 @@
         promptInstall = null;
         document.getElementById("tombolInstall").style.display = "none";
       }
-
       function pasangIkon() {
         document.getElementById("kotakCari").innerHTML =
           ikon("cari") + "Cari obrolan";
@@ -894,7 +921,6 @@
         document.getElementById("samping").classList.remove("buka");
         document.getElementById("gelap").classList.remove("buka");
       }
-
       let setelahPin = null;
       function pin() {
         return (localStorage.getItem("nevaPin") || "").trim();
@@ -909,9 +935,9 @@
         tampilPin("");
       }
       async function masukPin() {
-        const input = document.getElementById("inputPin");
-        const tombol = document.getElementById("tombolPin");
-        const isi = input.value.trim();
+        const input = document.getElementById("inputPin"),
+          tombol = document.getElementById("tombolPin"),
+          isi = input.value.trim();
         if (!isi) {
           document.getElementById("errorPin").textContent = "PIN belum diisi.";
           return;
@@ -968,7 +994,6 @@
           }
         } catch (e) {}
       }
-
       function gambar() {
         const k = KARYAWAN[aktif];
         document.getElementById("pilKaryawan").innerHTML =
@@ -982,9 +1007,9 @@
             return `<button class="riwayat ${id === aktif ? "aktif" : ""}" onclick="pilih('${id}')">${KARYAWAN[id].nama} (${id === "rani" ? "Keuangan" : "Chat AI"})<small>${akhir ? akhir.teks.replace(/</g, "&lt;") : "Belum ada obrolan"}</small></button>`;
           })
           .join("");
-        if (!riwayat[aktif].length) {
+        if (!riwayat[aktif].length)
           chat.innerHTML = `<div id="kosong"><div class="logo">N</div></div>`;
-        } else {
+        else {
           chat.innerHTML = riwayat[aktif]
             .map((m) =>
               m.dari === "saya"
@@ -1016,10 +1041,6 @@
         tutupMenu();
         pesan.focus();
       }
-      function kirimCepat(teks) {
-        kirim(teks);
-      }
-
       function bukaInstan() {
         const m = MENU_INSTAN[aktif];
         document.getElementById("judulInstan").textContent = m.judul;
@@ -1029,11 +1050,10 @@
             ([g, items]) =>
               `<div class="grupMenu">${g}</div><div class="daftarMenu">` +
               items
-                .map(([ic, nama, ket, aksi, kelas]) => {
-                  const terpilih =
-                    aksi === "versi:" + versiBimo() ? " terpilih" : "";
-                  return `<button class="${kelas || ""}${terpilih}" onclick="pilihInstan('${aksi}')">${ikon(ic)}<span>${nama}<small>${ket}</small></span></button>`;
-                })
+                .map(
+                  ([ic, nama, ket, aksi, kelas]) =>
+                    `<button class="${kelas || ""}${aksi === "versi:" + versiBimo() ? " terpilih" : ""}" onclick="pilihInstan('${aksi}')">${ikon(ic)}<span>${nama}<small>${ket}</small></span></button>`,
+                )
                 .join("") +
               `</div>`,
           )
@@ -1062,10 +1082,9 @@
           return;
         }
         if (aksi === "hapus-riwayat") {
-          const nama = KARYAWAN[aktif].nama;
           const yakin = confirm(
             "Hapus semua riwayat chat dengan " +
-              nama +
+              KARYAWAN[aktif].nama +
               "?\n\nChat di layar akan hilang." +
               (aktif === "rani"
                 ? "\nCatatan keuangan dan saldo tetap aman, tidak ikut terhapus."
@@ -1082,7 +1101,7 @@
           pesan.dispatchEvent(new Event("input"));
           pesan.focus();
           pesan.setSelectionRange(pesan.value.length, pesan.value.length);
-        } else kirimCepat(aksi);
+        } else kirim(aksi);
       }
       document.addEventListener("click", (e) => {
         const panel = document.getElementById("panelInstan");
@@ -1093,7 +1112,6 @@
         )
           tutupInstan();
       });
-
       function kecilkan(img, maks, kualitas) {
         const skala = Math.min(1, maks / Math.max(img.width, img.height));
         const kanvas = document.createElement("canvas");
@@ -1110,8 +1128,8 @@
         if (!file) return;
         const img = new Image();
         img.onload = () => {
-          const besar = kecilkan(img, 1280, 0.82);
-          const kecil = kecilkan(img, 320, 0.7);
+          const besar = kecilkan(img, 1280, 0.82),
+            kecil = kecilkan(img, 320, 0.7);
           gambarSiap = {
             mime: "image/jpeg",
             data: besar.substring(besar.indexOf(",") + 1),
@@ -1135,12 +1153,11 @@
         }
         perbaruiKirim();
       }
-
       async function kirim(teks) {
         teks = (teks || "").trim();
         if (!teks && !gambarSiap) return;
-        const gambarKirim = gambarSiap;
-        const namaKirim = namaAktif();
+        const gambarKirim = gambarSiap,
+          namaKirim = namaAktif();
         buangGambar();
         const sebelumnya = riwayat[aktif]
           .slice(-10)
@@ -1154,7 +1171,7 @@
         gambar();
         const tunggu = document.createElement("div");
         tunggu.className = "baris dia";
-        tunggu.innerHTML = `<div class="isi"><div class="namaDia">${namaKirim}</div><span class="nulis">${gambarKirim && aktif === "rani" ? "membaca struk..." : "sedang mengetik..."}</span></div>`;
+        tunggu.innerHTML = `<div class="isi"><div class="namaDia">${namaKirim}</div><span class="nulis"><span class="muter"></span>${gambarKirim && aktif === "rani" ? "membaca struk..." : ""}</span></div>`;
         chat.appendChild(tunggu);
         chat.scrollTop = chat.scrollHeight;
         try {
@@ -1220,7 +1237,6 @@
         pesan.style.height = Math.min(pesan.scrollHeight, 130) + "px";
         perbaruiKirim();
       });
-
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       document.getElementById("mic").onclick = () => {
         if (!SR) {
@@ -1243,11 +1259,10 @@
       pasangIkon();
       gambar();
       cekPinAwal();
-      if ("serviceWorker" in navigator) {
+      if ("serviceWorker" in navigator)
         window.addEventListener("load", () =>
           navigator.serviceWorker.register("/sw.js").catch(() => {}),
         );
-      }
     </script>
   </body>
 </html>
