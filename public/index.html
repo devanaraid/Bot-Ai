@@ -7,7 +7,17 @@
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="manifest" href="manifest.json" />
+    <meta
+      name="description"
+      content="Neva AI, asisten pribadi dengan Rani untuk keuangan dan Bimo untuk chat."
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Neva AI" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>Neva AI</title>
     <style>
       * {
@@ -94,6 +104,10 @@
         font-weight: 600;
         text-align: left;
         color: #1c1e21;
+      }
+      #tombolInstall {
+        display: none;
+        color: #4f46e5;
       }
       .judulKecil {
         color: #65676b;
@@ -192,39 +206,17 @@
         text-align: center;
       }
       .logo {
-        position: relative;
-        width: 76px;
-        height: 76px;
-      }
-      .logo i {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        width: 17px;
-        height: 27px;
-        border-radius: 50%;
-        background: linear-gradient(#e879f9, #4f46e5);
-      }
-      .logo i:nth-child(1) {
-        transform: translate(-50%, -95%);
-      }
-      .logo i:nth-child(2) {
-        transform: translate(5%, -80%) rotate(51deg);
-      }
-      .logo i:nth-child(3) {
-        transform: translate(35%, -35%) rotate(103deg);
-      }
-      .logo i:nth-child(4) {
-        transform: translate(5%, 5%) rotate(154deg);
-      }
-      .logo i:nth-child(5) {
-        transform: translate(-50%, 20%) rotate(206deg);
-      }
-      .logo i:nth-child(6) {
-        transform: translate(-105%, 5%) rotate(257deg);
-      }
-      .logo i:nth-child(7) {
-        transform: translate(-135%, -35%) rotate(309deg);
+        width: 84px;
+        height: 84px;
+        border-radius: 26px;
+        background: linear-gradient(160deg, #2563eb, #7c3aed);
+        color: #fff;
+        font-size: 46px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 14px 34px rgba(79, 70, 229, 0.28);
       }
       .baris {
         display: flex;
@@ -466,7 +458,7 @@
         height: 62px;
         margin: 0 auto 16px;
         border-radius: 19px;
-        background: linear-gradient(135deg, #e879f9, #4f46e5);
+        background: linear-gradient(160deg, #2563eb, #7c3aed);
         color: #fff;
         font-size: 31px;
         font-weight: 700;
@@ -660,6 +652,8 @@
           '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',
         ukur: '<path d="M12 15l3.5-3.5"/><path d="M20.2 16a9 9 0 1 0-16.4 0"/>',
         sapu: '<path d="m13 11 8-8"/><path d="M14.5 12.5 20 18a2.1 2.1 0 0 1-3 3l-5.5-5.5"/><path d="m5 11 4-4 6 6-4 4a5.7 5.7 0 0 1-8 0l2-6Z"/>',
+        unduh:
+          '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
       };
       const ikon = (n) => `<svg viewBox="0 0 24 24">${IKON[n] || ""}</svg>`;
 
@@ -819,9 +813,36 @@
         localStorage.getItem("nevaRiwayat") || '{"rani":[],"bimo":[]}',
       );
       let gambarSiap = null;
+      let promptInstall = null;
       const chat = document.getElementById("chat"),
         pesan = document.getElementById("pesan");
       const versiBimo = () => localStorage.getItem("nevaVersiBimo") || "cepat";
+      const namaAktif = () =>
+        aktif === "bimo" ? NAMA_VERSI[versiBimo()] : KARYAWAN[aktif].nama;
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        promptInstall = e;
+        const b = document.getElementById("tombolInstall");
+        if (b) b.style.display = "flex";
+      });
+      window.addEventListener("appinstalled", () => {
+        promptInstall = null;
+        const b = document.getElementById("tombolInstall");
+        if (b) b.style.display = "none";
+      });
+      async function installNeva() {
+        if (!promptInstall) {
+          alert(
+            "Menu install belum muncul dari Chrome. Refresh halaman ini sekali, tunggu sebentar, lalu coba lagi ya.",
+          );
+          return;
+        }
+        promptInstall.prompt();
+        await promptInstall.userChoice;
+        promptInstall = null;
+        document.getElementById("tombolInstall").style.display = "none";
+      }
 
       function pasangIkon() {
         document.getElementById("kotakCari").innerHTML =
@@ -830,7 +851,10 @@
           `<button class="menu" onclick="obrolanBaru()">${ikon("tulis")}Obrolan baru</button>
            <button class="menu" onclick="pilih('rani')">${ikon("dompet")}Rani (Keuangan)</button>
            <button class="menu" onclick="pilih('bimo')">${ikon("pesan")}Bimo (Chat AI)</button>
-           <button class="menu" onclick="pilih('rani');setTimeout(bukaInstan,50)">${ikon("kotak")}Menu Instan</button>`;
+           <button class="menu" onclick="pilih('rani');setTimeout(bukaInstan,50)">${ikon("kotak")}Menu Instan</button>
+           <button class="menu" id="tombolInstall" onclick="installNeva()">${ikon("unduh")}Install Neva AI</button>`;
+        if (promptInstall)
+          document.getElementById("tombolInstall").style.display = "flex";
         document.getElementById("bawahSamping").innerHTML =
           `<button class="lingkaran" title="Pengaturan" onclick="aturPin()">${ikon("atur")}</button>`;
         document.getElementById("hamburger").innerHTML = ikon("menu");
@@ -948,7 +972,7 @@
       function gambar() {
         const k = KARYAWAN[aktif];
         document.getElementById("pilKaryawan").innerHTML =
-          ikon(k.ikon) + (aktif === "bimo" ? NAMA_VERSI[versiBimo()] : k.nama);
+          ikon(k.ikon) + namaAktif();
         pesan.placeholder = "Tanya Neva AI...";
         document.getElementById("daftarRiwayat").innerHTML = Object.keys(
           KARYAWAN,
@@ -959,13 +983,13 @@
           })
           .join("");
         if (!riwayat[aktif].length) {
-          chat.innerHTML = `<div id="kosong"><div class="logo"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`;
+          chat.innerHTML = `<div id="kosong"><div class="logo">N</div></div>`;
         } else {
           chat.innerHTML = riwayat[aktif]
             .map((m) =>
               m.dari === "saya"
                 ? `<div class="baris saya"><div class="isi">${m.foto ? `<img src="${m.foto}">` : ""}<span></span></div></div>`
-                : `<div class="baris dia"><div class="isi"><div class="namaDia">${aktif === "bimo" ? NAMA_VERSI[versiBimo()] : k.nama}</div><span></span></div></div>`,
+                : `<div class="baris dia"><div class="isi"><div class="namaDia">${m.nama || namaAktif()}</div><span></span></div></div>`,
             )
             .join("");
           [...chat.querySelectorAll(".isi")].forEach((el, i) => {
@@ -1030,6 +1054,7 @@
           localStorage.setItem("nevaVersiBimo", v);
           riwayat.bimo.push({
             dari: "dia",
+            nama: NAMA_VERSI[v],
             teks: "Oke, sekarang kamu lagi ngobrol sama " + NAMA_VERSI[v] + ".",
           });
           simpan();
@@ -1115,6 +1140,7 @@
         teks = (teks || "").trim();
         if (!teks && !gambarSiap) return;
         const gambarKirim = gambarSiap;
+        const namaKirim = namaAktif();
         buangGambar();
         const sebelumnya = riwayat[aktif]
           .slice(-10)
@@ -1128,7 +1154,7 @@
         gambar();
         const tunggu = document.createElement("div");
         tunggu.className = "baris dia";
-        tunggu.innerHTML = `<div class="isi"><div class="namaDia">${aktif === "bimo" ? NAMA_VERSI[versiBimo()] : KARYAWAN[aktif].nama}</div><span class="nulis">${gambarKirim && aktif === "rani" ? "membaca struk..." : "sedang mengetik..."}</span></div>`;
+        tunggu.innerHTML = `<div class="isi"><div class="namaDia">${namaKirim}</div><span class="nulis">${gambarKirim && aktif === "rani" ? "membaca struk..." : "sedang mengetik..."}</span></div>`;
         chat.appendChild(tunggu);
         chat.scrollTop = chat.scrollHeight;
         try {
@@ -1158,6 +1184,7 @@
           }
           riwayat[aktif].push({
             dari: "dia",
+            nama: namaKirim,
             teks:
               j.balasan ||
               j.reply ||
@@ -1167,6 +1194,7 @@
         } catch (e) {
           riwayat[aktif].push({
             dari: "dia",
+            nama: namaKirim,
             teks: "Nggak bisa nyambung ke server. Coba lagi sebentar ya.",
           });
         }
@@ -1215,6 +1243,11 @@
       pasangIkon();
       gambar();
       cekPinAwal();
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () =>
+          navigator.serviceWorker.register("/sw.js").catch(() => {}),
+        );
+      }
     </script>
   </body>
 </html>
