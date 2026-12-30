@@ -84,7 +84,11 @@ module.exports = async function handler(req, res) {
           (await prosesRani(perintah, bukuRani));
       }
     } else if (karyawan === "rani") {
-      balasan = await prosesRani(String(pesan), bukuRani);
+      balasan = await prosesRani(
+        String(pesan),
+        bukuRani,
+        Array.isArray(riwayat) ? riwayat : [],
+      );
     } else {
       balasan = await prosesBimo(
         String(pesan || ""),

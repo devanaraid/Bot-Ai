@@ -1,6 +1,8 @@
 // Rani - Karyawan Keuangan Neva AI
 // Buku catatan disimpan lewat "penyimpanan" yang dikasih dari luar:
 // lokal = file keuangan.json, online = database Upstash.
+// Kalau pesan bukan keuangan, Rani ngobrol ringan pakai Gemini Flash-Lite,
+// limit 100 chat/hari. Keuangan tetap jalan walau limit chat habis.
 
 const rupiah = (n) => "Rp" + Math.round(n).toLocaleString("id-ID");
 
@@ -9,7 +11,10 @@ const KATEGORI = [
   ["Tempat tinggal", /kost|kos|kontrakan|sewa|listrik|air|gas|wifi|internet/],
   ["Pendidikan", /spp|kuliah|skripsi|buku|kursus|sekolah/],
   ["Kebersihan", /rinso|sabun|shampo|sampo|deterjen|odol|pasta gigi/],
-  ["Transportasi", /bensin|ojek|grab|gojek|bus|parkir|tol/],
+  [
+    "Transportasi",
+    /bensin|ojek|grab|【entity-gojek¦canonical_name=Gojek】|bus|parkir|tol/,
+  ],
   ["Keluarga", /kampung|ibu|bapak|mama|papa|keluarga|tf ke|transfer ke/],
   ["Kesehatan", /obat|dokter|apotek|vitamin/],
   ["Belanja", /belanja|indomaret|alfamart|supermarket|minimarket|pasar|toko/],
@@ -75,7 +80,7 @@ function daftar(a, judul) {
 
 const MENU = `Halo, aku Rani, karyawan keuanganmu.
 
-Catat transaksi, tulis bebas Contoh:
+Catat transaksi, tulis bebas. Contoh:
 • kopi 15k
 • gaji masuk 4.500.000
 • atau upload foto struk lewat tombol +
@@ -88,16 +93,119 @@ Tanya laporan:
 • laporan bulan ini
 • list pengeluaran
 
-Utang piutang Contoh:
+Utang piutang. Contoh:
 • utang ke Budi 50k
 • piutang Budi 50k
 • lunas utang Budi
 • list utang
 
 Lainnya:
-• hapus terakhir`;
+• hapus terakhir
+• limit (sisa jatah ngobrol sama Rani)
 
-async function prosesRani(teks, penyimpanan) {
+Di luar keuangan juga boleh ngobrol ringan sama aku.`;
+
+const LIMIT_CHAT = 100;
+const MODEL_CHAT = process.env.RANI_MODEL || "gemini-3.5-flash-lite";
+async function chatRani(teks, data, simpan, saldo, riwayat) {
+  const hari = new Date().toDateString();
+  if (!data.chat || data.chat.tanggal !== hari)
+    data.chat = { tanggal: hari, jumlah: 0 };
+  if (data.chat.jumlah >= LIMIT_CHAT)
+    return "Jatah ngobrolku hari ini sudah habis, besok lagi ya. Tapi catat keuangan tetap bisa, contoh: kopi 15k";
+
+  const kunci = process.env.GEMINI_API_KEY || process.env.GEMINI_KEY || "";
+  if (!kunci)
+    return "Belum kupahami. Ketik menu ya, atau catat langsung contoh: kopi 15k";
+
+  const hariTransaksi = data.transaksi.filter((d) => hariIni(d.tanggal));
+  const sekarang = new Date().toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  });
+  const konteks =
+    "Hari ini " +
+    sekarang +
+    ". Saldo sekarang " +
+    rupiah(saldo()) +
+    ". Hari ini masuk " +
+    rupiah(total(hariTransaksi, "masuk")) +
+    ", keluar " +
+    rupiah(total(hariTransaksi, "keluar")) +
+    " dari " +
+    hariTransaksi.length +
+    " transaksi.";
+  const sisaChat = LIMIT_CHAT - data.chat.jumlah;
+  const peringatan =
+    sisaChat <= 10
+      ? `- Sisa jatah ngobrol user hari ini tinggal ${sisaChat}. Ingatkan dengan ramah, dan sarankan kalau ada hal berat atau panjang, ngobrolnya sama Bimo aja biar jatah sama aku awet buat keuangan.`
+      : "";
+
+   const sistem = `Kamu Rani, karyawan keuangan di aplikasi Neva AI. Kamu perempuan, ramah, santai, ngomong bahasa Indonesia sehari-hari, nggak kaku.
+Tugas utamamu keuangan, tapi kamu boleh ngobrol ringan.
+Aturan:
+- Jawab singkat, 1 sampai 3 kalimat. Jangan ceramah.
+- ${konteks} Jangan sebut saldo dan transaksi kecuali user nanya soal itu.
+- Jangan mengarang catatan keuangan. Kalau user mau mencatat tapi nominalnya nggak jelas, tanya nominalnya.
+- Kalau user minta hal berat atau umum banget, misalnya dibuatkan esai, coding, atau penjelasan panjang, arahkan dengan ramah ke Bimo, karyawan chat di Neva AI.
+${peringatan}
+- Jangan pakai kata ga'a.`;
+
+  const isi = (riwayat || []).slice(-8).map((m) => ({
+    role: m.dari === "saya" ? "user" : "model",
+    parts: [{ text: m.teks }],
+  }));
+  isi.push({ role: "user", parts: [{ text: teks }] });
+
+  try {
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_CHAT}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": kunci,
+        },
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sistem }] },
+          contents: isi,
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 180,
+            thinkingConfig: { thinkingLevel: "MINIMAL" },
+          },
+        }),
+      },
+    );
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      console.log(
+        "Chat Rani ditolak, status",
+        r.status,
+        JSON.stringify(j).slice(0, 200),
+      );
+      return "Aku lagi nggak bisa ngobrol sebentar. Keuangan tetap aman kok, mau catat apa?";
+    }
+    const jawaban = (j.candidates?.[0]?.content?.parts || [])
+      .map((p) => p.text || "")
+      .join("")
+      .trim();
+    if (!jawaban)
+      return "Hmm, aku bingung jawabnya. Coba bilang dengan cara lain ya.";
+    data.chat.jumlah += 1;
+    await simpan();
+    return jawaban;
+  } catch (e) {
+    console.log("Chat Rani error:", e.message);
+    return "Aku lagi nggak bisa ngobrol sebentar. Keuangan tetap aman kok, mau catat apa?";
+  }
+}
+
+async function prosesRani(teks, penyimpanan, riwayat) {
   const data = (await penyimpanan.baca()) || { transaksi: [], utang: [] };
   if (!data.transaksi) data.transaksi = [];
   if (!data.utang) data.utang = [];
@@ -106,7 +214,13 @@ async function prosesRani(teks, penyimpanan) {
     total(data.transaksi, "masuk") - total(data.transaksi, "keluar");
   const t = teks.toLowerCase().trim();
 
-  if (/^(menu|help|bantuan|halo|hai)$/.test(t)) return MENU;
+  if (/^(menu|help|bantuan)$/.test(t)) return MENU;
+  if (/^limit[.!?]?$/.test(t)) {
+    const hari = new Date().toDateString();
+    const terpakai =
+      data.chat && data.chat.tanggal === hari ? data.chat.jumlah : 0;
+    return `Jatah ngobrol sama Rani hari ini: sisa ${LIMIT_CHAT - terpakai} dari ${LIMIT_CHAT}. Catat keuangan nggak pakai jatah ini.`;
+  }
   if (/^(saldo|saldoku|berapa saldo)/.test(t))
     return (
       ringkasan(data.transaksi, "Saldo keseluruhan") +
@@ -223,7 +337,7 @@ async function prosesRani(teks, penyimpanan) {
     return `Tercatat ${jenis}: ${rupiah(nominal)} [${kat}]\nSaldo sekarang: ${rupiah(saldo())}`;
   }
 
-  return "Belum kupahami. Ketik menu ya, atau catat langsung contoh: kopi 15k";
+  return chatRani(teks, data, simpan, saldo, riwayat);
 }
 
 module.exports = { prosesRani };

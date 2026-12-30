@@ -102,18 +102,22 @@
       #app {
         display: flex;
         height: 100dvh;
-      }
-      #samping {
+               #samping {
         position: fixed;
         inset: 0 auto 0 0;
-        width: min(84vw, 340px);
+        width: min(80vw, 300px);
         background: #fff;
         z-index: 30;
         transform: translateX(-105%);
         transition: 0.25s;
-        padding: calc(14px + env(safe-area-inset-top)) 18px 18px;
+        padding: calc(12px + env(safe-area-inset-top)) 14px 14px;
         overflow-y: auto;
         box-shadow: 0 0 40px #0002;
+        display: flex;
+        flex-direction: column;
+      }
+      #samping > * {
+        flex: none;
       }
       #samping.buka {
         transform: none;
@@ -128,43 +132,60 @@
       #gelap.buka {
         display: block;
       }
-      .cari {
+            .cari {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         background: #f0f2f5;
         border-radius: 999px;
-        padding: 12px 18px;
+        padding: 9px 14px;
         color: #65676b;
-        font-size: 16px;
-        margin-bottom: 22px;
+        font-size: 14px;
+        margin-bottom: 16px;
+      }
+      .cari svg {
+        width: 18px;
+        height: 18px;
       }
       .cari svg {
         width: 20px;
         height: 20px;
       }
-      .menu {
+      .cari input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: none;
+        font: inherit;
+        color: #1c1e21;
+      }
+            .menu {
         display: flex;
         align-items: center;
-        gap: 16px;
+        gap: 12px;
         width: 100%;
         background: none;
         border: 0;
-        padding: 14px 4px;
-        font-size: 16.5px;
-        font-weight: 600;
+        padding: 9px 4px;
+        font-size: 15px;
+        font-weight: 500;
         text-align: left;
         color: #1c1e21;
+      }
+      .menu svg {
+        width: 20px;
+        height: 20px;
       }
       #tombolInstall {
         display: none;
         color: #4f46e5;
       }
-      .judulKecil {
+            .judulKecil {
         color: #65676b;
         font-weight: 700;
-        font-size: 15px;
-        margin: 26px 4px 8px;
+        font-size: 13px;
+        margin: 20px 4px 6px;
       }
       .barisRiwayat {
         display: flex;
@@ -175,19 +196,44 @@
       .barisRiwayat.aktif {
         background: #f0f2f5;
       }
-      .riwayat {
+            .riwayat {
         flex: 1;
         min-width: 0;
         display: block;
         background: none;
         border: 0;
         text-align: left;
-        padding: 12px 4px 12px 10px;
-        font-size: 16px;
+        padding: 9px 4px 9px 10px;
+        font-size: 14.5px;
         color: #1c1e21;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+      .riwayat small {
+        display: block;
+        color: #65676b;
+        font-size: 12px;
+        margin-top: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .aksiKecil {
+        width: 32px;
+        height: 32px;
+        border: 0;
+        background: none;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #65676b;
+        flex: none;
+      }
+      .aksiKecil svg {
+        width: 16px;
+        height: 16px;
       }
       .barisRiwayat.aktif .riwayat {
         font-weight: 700;
@@ -223,10 +269,22 @@
       .aksiKecil.nyala svg {
         fill: currentColor;
       }
-      #bawahSamping {
+      .tidakAda {
+        color: #65676b;
+        font-size: 14.5px;
+        padding: 10px;
+      }
+            #bawahSamping {
         display: flex;
-        justify-content: flex-end;
-        margin-top: 30px;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+        padding-top: 24px;
+      }
+      .labelVersi {
+        font-size: 12px;
+        color: #9aa0a6;
+        padding-left: 6px;
       }
       .lingkaran {
         width: 50px;
@@ -325,6 +383,23 @@
         font-size: 14px;
         margin-bottom: 5px;
         color: #4f46e5;
+      }
+      .aksiPesan {
+        margin-top: 6px;
+      }
+      .aksiPesan button {
+        border: 0;
+        background: none;
+        padding: 4px 6px 4px 0;
+        color: #65676b;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .aksiPesan svg {
+        width: 15px;
+        height: 15px;
       }
       .nulis {
         display: inline-flex;
@@ -570,6 +645,20 @@
         line-height: 1.55;
         white-space: pre-line;
       }
+      #inputDialog {
+        display: none;
+        width: 100%;
+        padding: 13px 14px;
+        border: 1.5px solid #e2e7f2;
+        border-radius: 14px;
+        font: inherit;
+        font-size: 16px;
+        outline: 0;
+        margin-bottom: 18px;
+      }
+      #inputDialog:focus {
+        border-color: #4f46e5;
+      }
       .barisDialog {
         display: flex;
         gap: 10px;
@@ -677,12 +766,12 @@
         }
       }
       @media (min-width: 900px) {
-        #samping {
+                #samping {
           position: static;
           transform: none;
           box-shadow: none;
           border-right: 1px solid #f0f2f5;
-          width: 320px;
+          width: 280px;
           flex: none;
         }
         #gelap {
@@ -703,10 +792,10 @@
       }
     </style>
   </head>
+
   <body>
     <div id="layarSplash">
-      <img src="/icon-512.png" alt="Neva AI" />
-      <b>Neva AI</b>
+      <img src="/icon-512.png" alt="Neva AI" /><b>Neva AI</b>
     </div>
     <div id="app">
       <div id="gelap" onclick="tutupMenu()"></div>
@@ -762,6 +851,7 @@
       <div class="kartuDialog">
         <h3 id="judulDialog"></h3>
         <p id="isiDialog"></p>
+        <input id="inputDialog" type="text" maxlength="60" />
         <div class="barisDialog">
           <button type="button" id="batalDialog" onclick="tutupDialog()">
             Batal
@@ -786,6 +876,8 @@
         <button id="tombolPin" type="button">Masuk</button>
       </div>
     </div>
+    <script src="/js/rani.js"></script>
+    <script src="/js/bimo.js"></script>
     <script>
       const IKON = {
         cari: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
@@ -827,165 +919,19 @@
         sapu: '<path d="m13 11 8-8"/><path d="M14.5 12.5 20 18a2.1 2.1 0 0 1-3 3l-5.5-5.5"/><path d="m5 11 4-4 6 6-4 4a5.7 5.7 0 0 1-8 0l2-6Z"/>',
         unduh:
           '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+        salin:
+          '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+        pensil: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
       };
       const ikon = (n) => `<svg viewBox="0 0 24 24">${IKON[n] || ""}</svg>`;
-      const KARYAWAN = {
-        rani: { nama: "Rani", ikon: "dompet" },
-        bimo: { nama: "Bimo", ikon: "pesan" },
-      };
-      const NAMA_VERSI = {
-        cepat: "Bimo Flash",
-        pintar: "Bimo Pro",
-        lucu: "Bimo Santai",
-      };
+      const KARYAWAN = { rani: KARYAWAN_RANI, bimo: KARYAWAN_BIMO };
+      const NAMA_VERSI = KARYAWAN_BIMO.versi;
       const MENU_INSTAN = {
-        rani: {
-          judul: "Menu Rani",
-          ket: "Semua yang bisa Rani lakukan. Ketuk salah satu.",
-          grup: [
-            [
-              "Catat transaksi",
-              [
-                [
-                  "keluar",
-                  "Catat pengeluaran",
-                  "Contoh: kopi 15k",
-                  "isi:kopi 15k",
-                ],
-                [
-                  "masuk",
-                  "Catat pemasukan",
-                  "Contoh: gaji masuk 4.500.000",
-                  "isi:gaji masuk 4.500.000",
-                ],
-                [
-                  "struk",
-                  "Upload foto struk",
-                  "Rani baca totalnya sendiri",
-                  "upload",
-                ],
-                [
-                  "sampah",
-                  "Hapus terakhir",
-                  "Batalkan catatan terakhir",
-                  "hapus terakhir",
-                ],
-                ["daftar", "Menu lengkap", "Semua perintah Rani", "menu"],
-              ],
-            ],
-            [
-              "Laporan",
-              [
-                ["dompet", "Saldo", "Sisa uang keseluruhan", "saldo"],
-                [
-                  "struk",
-                  "Rekap hari ini",
-                  "Masuk, keluar, dan detailnya",
-                  "rekap",
-                ],
-                [
-                  "kalender",
-                  "Laporan bulan ini",
-                  "Ringkasan sebulan",
-                  "laporan bulan ini",
-                ],
-                [
-                  "grafik",
-                  "List pengeluaran",
-                  "Pengeluaran terakhir",
-                  "list pengeluaran",
-                ],
-                [
-                  "masuk",
-                  "List pemasukan",
-                  "Pemasukan terakhir",
-                  "list pemasukan",
-                ],
-                ["jam", "Catatan terakhir", "Semua transaksi terakhir", "list"],
-              ],
-            ],
-            [
-              "Utang piutang",
-              [
-                [
-                  "pin",
-                  "Catat utang",
-                  "Contoh: utang ke Budi 50k",
-                  "isi:utang ke Budi 50k",
-                ],
-                [
-                  "pin",
-                  "Catat piutang",
-                  "Contoh: piutang Budi 50k",
-                  "isi:piutang Budi 50k",
-                ],
-                [
-                  "cek",
-                  "Tandai lunas",
-                  "Contoh: lunas utang Budi",
-                  "isi:lunas utang Budi",
-                ],
-                ["daftar", "List utang", "Yang belum lunas", "list utang"],
-              ],
-            ],
-            [
-              "Lainnya",
-              [
-                [
-                  "sapu",
-                  "Hapus obrolan ini",
-                  "Cuma obrolan ini yang hilang, catatan keuangan tetap aman",
-                  "hapus-obrolan",
-                  "bahaya",
-                ],
-              ],
-            ],
-          ],
-        },
-        bimo: {
-          judul: "Menu Bimo",
-          ket: "Pilih mau ngobrol sama Bimo versi yang mana.",
-          grup: [
-            [
-              "Versi Bimo",
-              [
-                [
-                  "kilat",
-                  "Bimo Flash",
-                  "Ngebut buat harian, limit 100/hari",
-                  "versi:cepat",
-                ],
-                [
-                  "otak",
-                  "Bimo Pro",
-                  "Mikir dalam, limit 30/hari",
-                  "versi:pintar",
-                ],
-                [
-                  "senyum",
-                  "Bimo Santai",
-                  "Kocak buat ngobrol, limit 100/hari",
-                  "versi:lucu",
-                ],
-                ["ukur", "Cek limit", "Sisa chat semua versi", "limit"],
-              ],
-            ],
-            [
-              "Lainnya",
-              [
-                [
-                  "sapu",
-                  "Hapus obrolan ini",
-                  "Cuma obrolan ini yang hilang, obrolan lain aman",
-                  "hapus-obrolan",
-                  "bahaya",
-                ],
-              ],
-            ],
-          ],
-        },
+        rani: KARYAWAN_RANI.menu,
+        bimo: KARYAWAN_BIMO.menu,
       };
       let aktif = localStorage.getItem("nevaAktif") || "bimo";
+      let kataCari = "";
       const buatUtas = (pesanAwal) => ({
         id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
         judul: "Obrolan baru",
@@ -1028,6 +974,7 @@
       function tanyaDialog(judul, isi, teksTombol, aksi, merah) {
         document.getElementById("judulDialog").textContent = judul;
         document.getElementById("isiDialog").textContent = isi;
+        document.getElementById("inputDialog").style.display = "none";
         const tombol = document.getElementById("tombolDialog");
         tombol.textContent = teksTombol;
         tombol.className = merah ? "merah" : "utama";
@@ -1036,6 +983,23 @@
           : "none";
         aksiDialog = aksi || null;
         document.getElementById("layarDialog").classList.add("buka");
+      }
+      function tanyaInput(judul, isiAwal, aksi) {
+        document.getElementById("judulDialog").textContent = judul;
+        document.getElementById("isiDialog").textContent = "";
+        const input = document.getElementById("inputDialog");
+        input.style.display = "block";
+        input.value = isiAwal || "";
+        const tombol = document.getElementById("tombolDialog");
+        tombol.textContent = "Simpan";
+        tombol.className = "utama";
+        document.getElementById("batalDialog").style.display = "";
+        aksiDialog = () => aksi(input.value.trim());
+        document.getElementById("layarDialog").classList.add("buka");
+        setTimeout(() => {
+          input.focus();
+          input.select();
+        }, 80);
       }
       function tutupDialog() {
         document.getElementById("layarDialog").classList.remove("buka");
@@ -1046,6 +1010,12 @@
         tutupDialog();
         if (a) a();
       };
+      document
+        .getElementById("inputDialog")
+        .addEventListener("keydown", (e) => {
+          if (e.key === "Enter")
+            document.getElementById("tombolDialog").click();
+        });
       document.getElementById("layarDialog").addEventListener("click", (e) => {
         if (e.target.id === "layarDialog") tutupDialog();
       });
@@ -1076,7 +1046,8 @@
       }
       function pasangIkon() {
         document.getElementById("kotakCari").innerHTML =
-          ikon("cari") + "Cari obrolan";
+          ikon("cari") +
+          '<input id="inputCari" type="search" placeholder="Cari obrolan" oninput="cariObrolan(this.value)">';
         document.getElementById("menuSamping").innerHTML =
           `<button class="menu" onclick="obrolanBaru()">${ikon("tulis")}Obrolan baru</button>
            <button class="menu" onclick="pilih('rani')">${ikon("dompet")}Rani (Keuangan)</button>
@@ -1086,7 +1057,8 @@
         if (promptInstall)
           document.getElementById("tombolInstall").style.display = "flex";
         document.getElementById("bawahSamping").innerHTML =
-          `<button class="lingkaran" title="Pengaturan" onclick="aturPin()">${ikon("atur")}</button>`;
+          `<span class="labelVersi">Neva AI v1.1.0</span>
+           <button class="lingkaran" title="Pengaturan" onclick="aturPin()">${ikon("atur")}</button>`;
         document.getElementById("hamburger").innerHTML = ikon("menu");
         document.getElementById("tombolPlus").innerHTML = ikon("plus");
         document.getElementById("tombolPlus").onclick = () =>
@@ -1098,6 +1070,10 @@
             document.getElementById("mic").click();
         };
         perbaruiKirim();
+      }
+      function cariObrolan(kata) {
+        kataCari = kata.trim().toLowerCase();
+        gambar();
       }
       function perbaruiKirim() {
         const adaIsi = pesan.value.trim() || gambarSiap;
@@ -1206,28 +1182,36 @@
         pesan.placeholder = "Tanya Neva AI...";
         document.getElementById("judulObrolan").textContent =
           "Obrolan " + k.nama;
-        const urut = [...obrolan[aktif]].sort(
-          (a, b) => b.semat - a.semat || b.waktu - a.waktu,
-        );
-        document.getElementById("daftarRiwayat").innerHTML = urut
-          .map((u) => {
-            const akhir = u.pesan[u.pesan.length - 1];
-            return `<div class="barisRiwayat ${u.id === aktifUtas[aktif] ? "aktif" : ""}">
+        const urut = [...obrolan[aktif]]
+          .sort((a, b) => b.semat - a.semat || b.waktu - a.waktu)
+          .filter(
+            (u) =>
+              !kataCari ||
+              u.judul.toLowerCase().includes(kataCari) ||
+              u.pesan.some((m) => m.teks.toLowerCase().includes(kataCari)),
+          );
+        document.getElementById("daftarRiwayat").innerHTML = urut.length
+          ? urut
+              .map((u) => {
+                const akhir = u.pesan[u.pesan.length - 1];
+                return `<div class="barisRiwayat ${u.id === aktifUtas[aktif] ? "aktif" : ""}">
             <button class="riwayat" onclick="bukaUtas('${u.id}')">${aman(u.judul)}<small>${akhir ? aman(akhir.teks) : "Belum ada pesan"}</small></button>
+            <button class="aksiKecil" title="Ganti nama obrolan" onclick="gantiNamaUtas('${u.id}')">${ikon("pensil")}</button>
             <button class="aksiKecil ${u.semat ? "nyala" : ""}" title="${u.semat ? "Lepas sematan" : "Sematkan"}" onclick="sematkanUtas('${u.id}')">${ikon("pin")}</button>
             <button class="aksiKecil" title="Hapus obrolan ini" onclick="hapusUtas('${u.id}')">${ikon("sampah")}</button>
           </div>`;
-          })
-          .join("");
+              })
+              .join("")
+          : '<div class="tidakAda">Tidak ada obrolan yang cocok.</div>';
         const daftar = pesanAktif();
         if (!daftar.length)
           chat.innerHTML = `<div id="kosong"><img class="logo" src="/icon-512.png" alt="Neva AI"></div>`;
         else {
           chat.innerHTML = daftar
-            .map((m) =>
+            .map((m, i) =>
               m.dari === "saya"
                 ? `<div class="baris saya"><div class="isi">${m.foto ? `<img src="${m.foto}">` : ""}<span></span></div></div>`
-                : `<div class="baris dia"><div class="isi"><div class="namaDia">${m.nama || namaAktif()}</div><span></span></div></div>`,
+                : `<div class="baris dia"><div class="isi"><div class="namaDia">${m.nama || namaAktif()}</div><span></span><div class="aksiPesan"><button onclick="salinPesan(${i}, this)">${ikon("salin")}Salin</button></div></div></div>`,
             )
             .join("");
           [...chat.querySelectorAll(".isi")].forEach((el, i) => {
@@ -1235,6 +1219,33 @@
           });
         }
         chat.scrollTop = chat.scrollHeight;
+      }
+      async function salinPesan(i, tombol) {
+        const teks = pesanAktif()[i]?.teks || "";
+        try {
+          await navigator.clipboard.writeText(teks);
+        } catch (e) {
+          const area = document.createElement("textarea");
+          area.value = teks;
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand("copy");
+          area.remove();
+        }
+        tombol.innerHTML = ikon("cek") + "Tersalin";
+        setTimeout(() => {
+          tombol.innerHTML = ikon("salin") + "Salin";
+        }, 1500);
+      }
+      function gantiNamaUtas(id) {
+        const u = obrolan[aktif].find((x) => x.id === id);
+        if (!u) return;
+        tanyaInput("Ganti nama obrolan", u.judul, (nama) => {
+          if (!nama) return;
+          u.judul = nama.slice(0, 60);
+          simpan();
+          gambar();
+        });
       }
       function pilih(id) {
         aktif = id;
