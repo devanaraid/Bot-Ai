@@ -1,8 +1,9 @@
 // Ono Niha - Karyawan yang belajar Bahasa Nias dari orang Nias sendiri.
 // Tahap ngumpulin data: Ono nanya kalimat Indonesia satu-satu,
 // user jawab Bahasa Niasnya, jawaban disimpan status "menunggu".
-// Gemini yang atur perkenalan (baca nama + asal) dan jadi penjaga:
-// nilai pesan user itu jawaban atau ngobrol lain.
+// Perkenalan dibaca aturan lokal + Gemini digabung: yang jelas disebut
+// langsung ketangkep lokal, Gemini bantu yang rumit dan balas obrolan.
+// Gemini juga jadi penjaga: nilai pesan user itu jawaban atau ngobrol lain.
 // Nama boleh anonim, asal daerah wajib (buat tahu dialeknya).
 // Perintah: lewati, kembali, batalkan, progres, sudah dulu.
 // Kunci API sendiri: GEMINI_KEY_ONO, pisah dari Rani/Bimo.
@@ -93,9 +94,11 @@ ${sudah.dialek ? `Asal yang sudah diketahui: ${sudah.dialek}.` : ""}
 Orang itu menjawab: "${teks}"
 
 Ambil nama dan asal HANYA kalau memang disebut jelas di jawaban itu. Jangan nebak, jangan ngarang.
+- Satu kata nama saja, contoh "Onolele", itu NAMA. Isi nama dengan kata itu.
+- "aku ono lele dari nias utara" berarti nama "Ono lele", asal "Nias Utara". Wajib diisi dua-duanya.
 - Sapaan seperti Ya'ahowu, halo, hai, ya, itu BUKAN nama.
 - Kalau dia nanya balik atau ngobrol lain tanpa nyebut nama/asal, kosongkan dua-duanya.
-- Asal harus dipetakan ke salah satu daerah valid di atas. Kampung dekat Gunungsitoli berarti Gunungsitoli. Gido berarti Nias tengah. Kalau daerahnya nggak jelas masuk mana, kosongkan asal.
+- Asal harus dipetakan ke salah satu daerah valid di atas. Kampung dekat Gunungsitoli berarti Gunungsitoli. Gido berarti Nias tengah. Lotu berarti Nias Utara. Teluk Dalam berarti Nias Selatan. Lahomi berarti Nias Barat. Kalau daerahnya nggak jelas masuk mana, kosongkan asal.
 - Nama tulis apa adanya, huruf pertama kapital.
 - Kalau dia bilang nggak mau sebut nama, mau anonim, atau rahasia, isi "menolakNama": true.
 - Kalau dia nanya arti kata seperti dialek, jawab artinya singkat di "balasan". Dialek itu ragam bahasa menurut daerah, contoh Bahasa Nias Utara dan Selatan ada bedanya.
@@ -112,25 +115,45 @@ Isi "balasan" hanya kalau dia nanya/ngobrol di luar perkenalan: jawab pertanyaan
   };
 }
 
-// Cadangan kalau Gemini nggak bisa dihubungi: cuma terima yang jelas,
-// contoh "nama saya Manuel", "aku Manuel", "dari Nias Utara".
+// Aturan lokal: selalu jalan, nangkep yang jelas-jelas disebut.
+// Contoh "Onolele", "nama saya Manuel", "aku ono lele dari nias utara".
 function bacaPerkenalanLokal(teks) {
   const rendah = teks.toLowerCase();
-  const asal = /selatan/.test(rendah)
+  const asal = /selatan|teluk\s*dalam/.test(rendah)
     ? "Nias Selatan"
-    : /barat/.test(rendah)
+    : /barat|lahomi/.test(rendah)
       ? "Nias Barat"
       : /tengah|gido/.test(rendah)
         ? "Nias tengah"
         : /gunungsitoli|gusit/.test(rendah)
           ? "Gunungsitoli"
-          : /utara/.test(rendah)
+          : /utara|lotu/.test(rendah)
             ? "Nias Utara"
             : "";
-  const cocok = teks.match(/(?:nama(?:ku| saya)?|saya|aku)\s+([A-Za-z]{2,})/i);
-  let nama = cocok ? cocok[1] : "";
-  if (/^(ya|yahowu|halo|hai|dari|asal)$/i.test(nama)) nama = "";
-  if (nama) nama = nama[0].toUpperCase() + nama.slice(1);
+
+  const BUKAN_NAMA =
+    /^(ya|yahowu|ya'ahowu|halo|hai|dari|asal|aku|saya|siapa|apa|kenapa|yok|oke|ok|iya|nggak|tidak|anonim|rahasia|nias|utara|selatan|barat|tengah|gunungsitoli|gido|lotu)$/i;
+
+  let nama = "";
+  // "aku ono lele dari nias utara" / "saya manuel asal gunungsitoli"
+  let cocok = teks.match(
+    /(?:nama(?:ku| saya| aku)?\s*(?:adalah|:)?|saya|aku)\s+([A-Za-z][A-Za-z' ]*?)(?:\s+(?:dari|asal)\b|[,.!?]|$)/i,
+  );
+  if (cocok) nama = cocok[1].trim();
+  // Satu kata doang di tahap perkenalan, contoh "Onolele", itu nama.
+  if (!nama && /^[A-Za-z]{3,}$/.test(teks.trim())) nama = teks.trim();
+  // Buang kata tanya dan kata daerah yang nyangkut di nama.
+  nama = nama
+    .split(/\s+/)
+    .filter((k) => !BUKAN_NAMA.test(k))
+    .join(" ")
+    .trim();
+  if (nama)
+    nama = nama
+      .split(/\s+/)
+      .map((k) => k[0].toUpperCase() + k.slice(1))
+      .join(" ");
+
   const menolakNama = /nggak mau|tidak mau|anonim|rahasia|tanpa nama/.test(
     rendah,
   );
@@ -219,9 +242,22 @@ async function prosesOno(teks, penyimpanan) {
     );
   }
 
-  // Tahap perkenalan: Gemini yang baca, kode lokal cuma cadangan.
+  // Tahap perkenalan: lokal dan Gemini dua-duanya jalan, hasilnya digabung.
+  // Yang lokal nangkep duluan, Gemini ngisi yang masih kosong.
   if (!data.nama || !data.dialek) {
-    const hasil = (await bacaPerkenalan(t, data)) || bacaPerkenalanLokal(t);
+    const lokal = bacaPerkenalanLokal(t);
+    const gemini = (await bacaPerkenalan(t, data)) || {
+      nama: "",
+      asal: "",
+      menolakNama: false,
+      balasan: "",
+    };
+    const hasil = {
+      nama: lokal.nama || gemini.nama,
+      asal: lokal.asal || gemini.asal,
+      menolakNama: lokal.menolakNama || gemini.menolakNama,
+      balasan: gemini.balasan,
+    };
     if (hasil.nama && !data.nama) data.nama = hasil.nama;
     if (hasil.menolakNama && !data.nama) data.nama = "Tanpa nama";
     if (hasil.asal && !data.dialek) data.dialek = hasil.asal;
