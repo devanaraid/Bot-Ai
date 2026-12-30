@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data Ono Niha</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: #f4f6f8;
+        color: #1c2733;
+      }
+      .bungkus {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 20px 16px 48px;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 8px 0 4px;
+      }
+      .kecil {
+        color: #66788a;
+        font-size: 13px;
+      }
+      .kartu {
+        background: #fff;
+        border-radius: 14px;
+        padding: 16px;
+        margin-top: 14px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      }
+      .angka {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin-top: 14px;
+      }
+      .angka .kartu {
+        margin-top: 0;
+        text-align: center;
+      }
+      .besar {
+        font-size: 28px;
+        font-weight: 700;
+      }
+      .label {
+        color: #66788a;
+        font-size: 13px;
+        margin-top: 2px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 0 0 12px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 8px 6px;
+        border-bottom: 1px solid #edf1f5;
+        vertical-align: top;
+      }
+      th {
+        color: #66788a;
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .bar {
+        height: 10px;
+        background: #e8eef4;
+        border-radius: 99px;
+        overflow: hidden;
+        margin: 6px 0 4px;
+      }
+      .isi {
+        height: 100%;
+        background: #2f9e6e;
+        border-radius: 99px;
+      }
+      .file {
+        padding: 10px 0;
+        border-bottom: 1px solid #edf1f5;
+      }
+      .file:last-child {
+        border-bottom: none;
+      }
+      .baris {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 14px;
+      }
+      .lencana {
+        font-size: 12px;
+        padding: 2px 9px;
+        border-radius: 99px;
+        background: #eef3f8;
+        color: #47617a;
+        white-space: nowrap;
+      }
+      .selesai {
+        background: #e2f4ea;
+        color: #1e7a4c;
+      }
+      .jalan {
+        background: #fff3d6;
+        color: #8a6400;
+      }
+      input {
+        width: 100%;
+        padding: 12px;
+        font-size: 16px;
+        border: 1px solid #d5dee7;
+        border-radius: 10px;
+      }
+      button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        background: #2f9e6e;
+        color: #fff;
+        cursor: pointer;
+      }
+      .error {
+        color: #c0392b;
+        font-size: 14px;
+        margin-top: 10px;
+      }
+      .sembunyi {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bungkus">
+      <h1>Data Ono Niha</h1>
+      <div class="kecil">
+        Siapa yang ngajarin, dari daerah mana, dan progres file kalimatnya.
+      </div>
+
+      <div class="kartu" id="kotakPin">
+        <h2>Masukin PIN</h2>
+        <input
+          id="pin"
+          type="password"
+          inputmode="numeric"
+          placeholder="PIN aplikasi"
+        />
+        <button id="tombol">Lihat Data</button>
+        <div class="error" id="error"></div>
+      </div>
+
+      <div id="hasil" class="sembunyi">
+        <div class="angka">
+          <div class="kartu">
+            <div class="besar" id="totalDialog">-</div>
+            <div class="label" id="targetDialog"></div>
+          </div>
+          <div class="kartu">
+            <div class="besar" id="kataUnik">-</div>
+            <div class="label" id="targetKata"></div>
+          </div>
+          <div class="kartu">
+            <div class="besar" id="pengajar">-</div>
+            <div class="label">orang ngajarin</div>
+          </div>
+          <div class="kartu">
+            <div class="besar" id="menunggu">-</div>
+            <div class="label">menunggu disetujui</div>
+          </div>
+        </div>
+
+        <div class="kartu">
+          <h2>Progres File Kalimat</h2>
+          <div class="kecil" id="ringkasanFile"></div>
+          <div id="daftarFile"></div>
+        </div>
+
+        <div class="kartu">
+          <h2>Paling Banyak Ngajarin</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nama</th>
+                <th>Daerah</th>
+                <th>Dialog</th>
+                <th>Terakhir</th>
+              </tr>
+            </thead>
+            <tbody id="peringkat"></tbody>
+          </table>
+        </div>
+
+        <div class="kartu">
+          <h2>20 Ajaran Terakhir</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Indonesia</th>
+                <th>Bahasa Nias</th>
+                <th>Dari</th>
+              </tr>
+            </thead>
+            <tbody id="terakhir"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const aman = (t) =>
+        String(t ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const tanggal = (t) =>
+        t
+          ? new Date(t).toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "short",
+            })
+          : "-";
+
+      async function muat() {
+        $("error").textContent = "";
+        $("tombol").textContent = "Memuat...";
+        try {
+          const r = await fetch("/api/ono-data", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: $("pin").value }),
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(d.error || "Gagal narik data.");
+          tampil(d);
+        } catch (e) {
+          $("error").textContent = e.message;
+        }
+        $("tombol").textContent = "Lihat Data";
+      }
+
+      function tampil(d) {
+        $("kotakPin").classList.add("sembunyi");
+        $("hasil").classList.remove("sembunyi");
+        $("totalDialog").textContent = d.totalDialog.toLocaleString("id-ID");
+        $("targetDialog").textContent =
+          "dialog dari target " + d.targetDialog.toLocaleString("id-ID");
+        $("kataUnik").textContent = d.kataUnik.toLocaleString("id-ID");
+        $("targetKata").textContent =
+          "kata unik, target " + d.targetKata.toLocaleString("id-ID");
+        $("pengajar").textContent = d.peringkat.length;
+        $("menunggu").textContent = d.menunggu;
+        $("ringkasanFile").textContent =
+          "Lagi di file " +
+          d.fileSekarang +
+          ", kalimat ke-" +
+          d.posisi +
+          " dari " +
+          d.totalKalimat +
+          ". Sisa " +
+          d.sisaKalimat +
+          " kalimat lagi.";
+
+        $("daftarFile").innerHTML = d.file
+          .map(
+            (f) => `
+    <div class="file">
+      <div class="baris">
+        <strong>File ${f.nomor}</strong>
+        <span class="lencana ${f.status === "selesai" ? "selesai" : f.status === "lagi jalan" ? "jalan" : ""}">${aman(f.status)}</span>
+      </div>
+      <div class="bar"><div class="isi" style="width:${(f.terjawab / f.total) * 100}%"></div></div>
+      <div class="kecil">${f.terjawab} dari ${f.total} kalimat, sisa ${f.sisa}</div>
+    </div>`,
+          )
+          .join("");
+
+        $("peringkat").innerHTML = d.peringkat.length
+          ? d.peringkat
+              .map(
+                (p, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><strong>${aman(p.nama)}</strong></td>
+      <td>${aman(p.daerah)}</td>
+      <td>${p.jumlah}</td>
+      <td>${tanggal(p.terakhir)}</td>
+    </tr>`,
+              )
+              .join("")
+          : '<tr><td colspan="5">Belum ada yang ngajarin.</td></tr>';
+
+        $("terakhir").innerHTML = d.terakhir.length
+          ? d.terakhir
+              .map(
+                (a) => `
+    <tr>
+      <td>${aman(a.indonesia)}</td>
+      <td>${aman(a.nias)}</td>
+      <td>${aman(a.nama || "Anonim")}<br><span class="kecil">${aman(a.dialek || "-")}</span></td>
+    </tr>`,
+              )
+              .join("")
+          : '<tr><td colspan="3">Belum ada ajaran masuk.</td></tr>';
+      }
+
+      $("tombol").addEventListener("click", muat);
+      $("pin").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") muat();
+      });
+    </script>
+  </body>
+</html>
