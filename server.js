@@ -15,6 +15,7 @@ try {
 } catch {}
 const { prosesRani } = require("./karyawan/rani");
 const { prosesBimo } = require("./karyawan/bimo");
+const { prosesOno } = require("./karyawan/ononiha/ono");
 const { bacaStruk } = require("./karyawan/struk");
 
 const PORT = 3000;
@@ -39,6 +40,7 @@ function penyimpananFile(namaFile) {
 
 const bukuRani = penyimpananFile("data/keuangan.json");
 const limitBimo = penyimpananFile("data/bimo-limit.json");
+const bukuOno = penyimpananFile("data/ono.json");
 
 const TIPE = {
   ".html": "text/html; charset=utf-8",
@@ -108,6 +110,8 @@ const server = http.createServer(async (req, res) => {
             bukuRani,
             Array.isArray(riwayat) ? riwayat : [],
           );
+        } else if (karyawan === "ono") {
+          balasan = await prosesOno(String(pesan || ""), bukuOno);
         } else {
           balasan = await prosesBimo(
             String(pesan || ""),
@@ -150,5 +154,9 @@ server.listen(PORT, "0.0.0.0", () => {
   console.log(
     "Gemini:",
     process.env.GEMINI_API_KEY ? "terpasang" : "BELUM dipasang",
+  );
+  console.log(
+    "Gemini Ono:",
+    process.env.GEMINI_KEY_ONO ? "terpasang" : "BELUM dipasang",
   );
 });

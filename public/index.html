@@ -102,7 +102,8 @@
       #app {
         display: flex;
         height: 100dvh;
-               #samping {
+      }
+      #samping {
         position: fixed;
         inset: 0 auto 0 0;
         width: min(80vw, 300px);
@@ -132,7 +133,7 @@
       #gelap.buka {
         display: block;
       }
-            .cari {
+      .cari {
         display: flex;
         align-items: center;
         gap: 8px;
@@ -160,7 +161,7 @@
         font: inherit;
         color: #1c1e21;
       }
-            .menu {
+      .menu {
         display: flex;
         align-items: center;
         gap: 12px;
@@ -181,7 +182,7 @@
         display: none;
         color: #4f46e5;
       }
-            .judulKecil {
+      .judulKecil {
         color: #65676b;
         font-weight: 700;
         font-size: 13px;
@@ -196,7 +197,7 @@
       .barisRiwayat.aktif {
         background: #f0f2f5;
       }
-            .riwayat {
+      .riwayat {
         flex: 1;
         min-width: 0;
         display: block;
@@ -274,7 +275,7 @@
         font-size: 14.5px;
         padding: 10px;
       }
-            #bawahSamping {
+      #bawahSamping {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -766,7 +767,7 @@
         }
       }
       @media (min-width: 900px) {
-                #samping {
+        #samping {
           position: static;
           transform: none;
           box-shadow: none;
@@ -878,6 +879,7 @@
     </div>
     <script src="/js/rani.js"></script>
     <script src="/js/bimo.js"></script>
+    <script src="/js/ono.js"></script>
     <script>
       const IKON = {
         cari: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
@@ -924,11 +926,16 @@
         pensil: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
       };
       const ikon = (n) => `<svg viewBox="0 0 24 24">${IKON[n] || ""}</svg>`;
-      const KARYAWAN = { rani: KARYAWAN_RANI, bimo: KARYAWAN_BIMO };
+      const KARYAWAN = {
+        rani: KARYAWAN_RANI,
+        bimo: KARYAWAN_BIMO,
+        ono: KARYAWAN_ONO,
+      };
       const NAMA_VERSI = KARYAWAN_BIMO.versi;
       const MENU_INSTAN = {
         rani: KARYAWAN_RANI.menu,
         bimo: KARYAWAN_BIMO.menu,
+        ono: KARYAWAN_ONO.menu,
       };
       let aktif = localStorage.getItem("nevaAktif") || "bimo";
       let kataCari = "";
@@ -944,7 +951,7 @@
         const lama = JSON.parse(
           localStorage.getItem("nevaRiwayat") || '{"rani":[],"bimo":[]}',
         );
-        obrolan = { rani: [], bimo: [] };
+        obrolan = { rani: [], bimo: [], ono: [] };
         for (const id in obrolan) {
           const utas = buatUtas(lama[id] || []);
           const pertama = utas.pesan.find((m) => m.dari === "saya");
@@ -952,6 +959,8 @@
           obrolan[id].push(utas);
         }
       }
+      if (!obrolan.ono) obrolan.ono = [];
+      if (!KARYAWAN[aktif]) aktif = "bimo";
       let aktifUtas = JSON.parse(localStorage.getItem("nevaAktifUtas") || "{}");
       for (const id in obrolan) {
         if (!obrolan[id].length) obrolan[id].push(buatUtas());
@@ -1052,6 +1061,7 @@
           `<button class="menu" onclick="obrolanBaru()">${ikon("tulis")}Obrolan baru</button>
            <button class="menu" onclick="pilih('rani')">${ikon("dompet")}Rani (Keuangan)</button>
            <button class="menu" onclick="pilih('bimo')">${ikon("pesan")}Bimo (Chat AI)</button>
+           <button class="menu" onclick="pilih('ono')">${ikon("daftar")}Ono Niha (Ajarin AI Bahasa Nias)</button>
            <button class="menu" onclick="pilih('rani');setTimeout(bukaInstan,50)">${ikon("kotak")}Menu Instan</button>
            <button class="menu" id="tombolInstall" onclick="installNeva()">${ikon("unduh")}Install Neva AI</button>`;
         if (promptInstall)
@@ -1179,7 +1189,8 @@
         const k = KARYAWAN[aktif];
         document.getElementById("pilKaryawan").innerHTML =
           ikon(k.ikon) + namaAktif();
-        pesan.placeholder = "Tanya Neva AI...";
+        pesan.placeholder =
+          aktif === "ono" ? "Jawab Bahasa Niasnya..." : "Tanya Neva AI...";
         document.getElementById("judulObrolan").textContent =
           "Obrolan " + k.nama;
         const urut = [...obrolan[aktif]]
@@ -1247,6 +1258,10 @@
           gambar();
         });
       }
+      function mulaiOnoJikaKosong() {
+        if (aktif === "ono" && !pesanAktif().length && pin())
+          kirim("__mulai__");
+      }
       function pilih(id) {
         aktif = id;
         buangGambar();
@@ -1254,9 +1269,10 @@
         gambar();
         tutupMenu();
         pesan.focus();
+        mulaiOnoJikaKosong();
       }
       function gantiKaryawan() {
-        pilih(aktif === "rani" ? "bimo" : "rani");
+        pilih(aktif === "rani" ? "bimo" : aktif === "bimo" ? "ono" : "rani");
       }
       function bukaUtas(id) {
         aktifUtas[aktif] = id;
@@ -1265,6 +1281,7 @@
         gambar();
         tutupMenu();
         pesan.focus();
+        mulaiOnoJikaKosong();
       }
       function sematkanUtas(id) {
         const u = obrolan[aktif].find((x) => x.id === id);
@@ -1312,6 +1329,7 @@
         gambar();
         tutupMenu();
         pesan.focus();
+        mulaiOnoJikaKosong();
       }
       function bukaInstan() {
         const m = MENU_INSTAN[aktif];
@@ -1426,12 +1444,13 @@
         const sebelumnya = daftar
           .slice(-10)
           .map((m) => ({ dari: m.dari, teks: m.teks }));
-        daftar.push({
-          dari: "saya",
-          teks: teks || (aktif === "rani" ? "[foto struk]" : "[foto]"),
-          foto: gambarKirim ? gambarKirim.pratinjau : undefined,
-        });
-        if (utas.judul === "Obrolan baru" && teks)
+        if (teks !== "__mulai__")
+          daftar.push({
+            dari: "saya",
+            teks: teks || (aktif === "rani" ? "[foto struk]" : "[foto]"),
+            foto: gambarKirim ? gambarKirim.pratinjau : undefined,
+          });
+        if (utas.judul === "Obrolan baru" && teks && teks !== "__mulai__")
           utas.judul = teks.slice(0, 42);
         utas.waktu = Date.now();
         simpan();
@@ -1531,6 +1550,7 @@
       pasangIkon();
       gambar();
       cekPinAwal();
+      mulaiOnoJikaKosong();
       setTimeout(() => {
         const splash = document.getElementById("layarSplash");
         splash.classList.add("hilang");

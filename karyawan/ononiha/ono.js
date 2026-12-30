@@ -1,0 +1,313 @@
+// Ono Niha - Karyawan yang belajar Bahasa Nias dari orang Nias sendiri.
+// Tahap ngumpulin data: Ono nanya kalimat Indonesia satu-satu,
+// user jawab Bahasa Niasnya, jawaban disimpan status "menunggu".
+// Gemini yang atur perkenalan (baca nama + asal) dan jadi penjaga:
+// nilai pesan user itu jawaban atau ngobrol lain.
+// Nama boleh anonim, asal daerah wajib (buat tahu dialeknya).
+// Perintah: lewati, batalkan, progres, sudah dulu.
+// Kunci API sendiri: GEMINI_KEY_ONO, pisah dari Rani/Bimo.
+// Target rilis chat: 2.000 dialog + 3.000 kata.
+
+const KALIMAT = [
+  ...require("./kalimat1"),
+  ...require("./kalimat2"),
+  ...require("./kalimat3"),
+  ...require("./kalimat4"),
+  ...require("./kalimat5"),
+];
+
+const MAKASIH = [
+  "Makasih! Dicatat ya.",
+  "Bagus, sudah kucatat.",
+  "Siap, masuk catatanku.",
+  "Makasih banyak, lanjut ya.",
+];
+
+const DAERAH = [
+  "Nias Utara",
+  "Gunungsitoli",
+  "Nias Barat",
+  "Nias tengah",
+  "Nias Selatan",
+];
+
+const MODEL_ONO = process.env.ONO_MODEL || "gemini-3.5-flash-lite";
+
+function pertanyaan(data) {
+  if (data.posisi >= KALIMAT.length)
+    return (
+      "Wah, daftar pertanyaanku habis! Kamu sudah ngajarin aku " +
+      data.ajaran.length +
+      " dialog. Nanti aku siapin kalimat baru lagi ya."
+    );
+  return (
+    'Bahasa Niasnya ini apa?\n\n"' +
+    KALIMAT[data.posisi] +
+    '"\n\n' +
+    "Ketik aja jawabannya. Kalau nggak tahu, jawab: lewati"
+  );
+}
+
+async function tanyaGemini(perintah, maksToken) {
+  const kunci = process.env.GEMINI_KEY_ONO || "";
+  if (!kunci) return null;
+  try {
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_ONO}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": kunci,
+        },
+        signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: perintah }] }],
+          generationConfig: {
+            temperature: 0,
+            maxOutputTokens: maksToken || 200,
+            responseMimeType: "application/json",
+            thinkingConfig: { thinkingLevel: "MINIMAL" },
+          },
+        }),
+      },
+    );
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return null;
+    const isi = (j.candidates?.[0]?.content?.parts || [])
+      .map((p) => p.text || "")
+      .join("");
+    return JSON.parse(isi);
+  } catch {
+    return null;
+  }
+}
+
+// Gemini baca perkenalan: ambil nama dan asal, jangan nebak.
+async function bacaPerkenalan(teks, sudah) {
+  const perintah = `Kamu Ono Niha yang lagi belajar Bahasa Nias. Kamu baru nanya nama dan asal daerah ke orang yang mau ngajarin kamu.
+Daerah yang valid hanya: ${DAERAH.join(", ")}.
+${sudah.nama ? `Nama yang sudah diketahui: ${sudah.nama}.` : ""}
+${sudah.dialek ? `Asal yang sudah diketahui: ${sudah.dialek}.` : ""}
+Orang itu menjawab: "${teks}"
+
+Ambil nama dan asal HANYA kalau memang disebut jelas di jawaban itu. Jangan nebak, jangan ngarang.
+- Sapaan seperti Ya'ahowu, halo, hai, ya, itu BUKAN nama.
+- Kalau dia nanya balik atau ngobrol lain tanpa nyebut nama/asal, kosongkan dua-duanya.
+- Asal harus dipetakan ke salah satu daerah valid di atas. Kampung dekat Gunungsitoli berarti Gunungsitoli. Gido berarti Nias tengah. Kalau daerahnya nggak jelas masuk mana, kosongkan asal.
+- Nama tulis apa adanya, huruf pertama kapital.
+- Kalau dia bilang nggak mau sebut nama, mau anonim, atau rahasia, isi "menolakNama": true.
+- Kalau dia nanya arti kata seperti dialek, jawab artinya singkat di "balasan". Dialek itu ragam bahasa menurut daerah, contoh Bahasa Nias Utara dan Selatan ada bedanya.
+
+Balas HANYA JSON: {"nama":"","asal":"","menolakNama":false,"balasan":""}
+Isi "balasan" hanya kalau dia nanya/ngobrol di luar perkenalan: jawab pertanyaannya singkat ramah 1-2 kalimat WAJIB bahasa Indonesia sederhana. DILARANG pakai Bahasa Nias. DILARANG bilang mari mulai belajar, DILARANG nanya nama atau asal di balasan, itu urusan sistem sesudahnya. Selain itu kosongkan.`;
+  const hasil = await tanyaGemini(perintah, 200);
+  if (!hasil) return null;
+  return {
+    nama: typeof hasil.nama === "string" ? hasil.nama.trim() : "",
+    asal: DAERAH.includes(hasil.asal) ? hasil.asal : "",
+    menolakNama: hasil.menolakNama === true,
+    balasan: typeof hasil.balasan === "string" ? hasil.balasan.trim() : "",
+  };
+}
+
+// Cadangan kalau Gemini nggak bisa dihubungi: cuma terima yang jelas,
+// contoh "nama saya Manuel", "aku Manuel", "dari Nias Utara".
+function bacaPerkenalanLokal(teks) {
+  const rendah = teks.toLowerCase();
+  const asal = /selatan/.test(rendah)
+    ? "Nias Selatan"
+    : /barat/.test(rendah)
+      ? "Nias Barat"
+      : /tengah|gido/.test(rendah)
+        ? "Nias tengah"
+        : /gunungsitoli|gusit/.test(rendah)
+          ? "Gunungsitoli"
+          : /utara/.test(rendah)
+            ? "Nias Utara"
+            : "";
+  const cocok = teks.match(/(?:nama(?:ku| saya)?|saya|aku)\s+([A-Za-z]{2,})/i);
+  let nama = cocok ? cocok[1] : "";
+  if (/^(ya|yahowu|halo|hai|dari|asal)$/i.test(nama)) nama = "";
+  if (nama) nama = nama[0].toUpperCase() + nama.slice(1);
+  const menolakNama = /nggak mau|tidak mau|anonim|rahasia|tanpa nama/.test(
+    rendah,
+  );
+  return { nama, asal, menolakNama, balasan: "" };
+}
+
+function tanyaYangKurang(data, balasan) {
+  const awal = balasan ? balasan + "\n\n" : "";
+  if (!data.nama && !data.dialek)
+    return (
+      awal +
+      "Biar catatanku rapi, nama kamu siapa? Kalau nggak mau sebut nama juga boleh. Terus asal mana, Nias Utara, Gunungsitoli, Nias Barat, Nias tengah (Gido), atau Nias Selatan? Asalnya ini yang penting, biar aku tahu dialeknya."
+    );
+  if (!data.nama)
+    return (
+      awal +
+      "Oke, asal " +
+      data.dialek +
+      ". Nama kamu siapa? Kalau nggak mau sebut nama, bilang aja."
+    );
+  return (
+    awal +
+    (data.nama === "Tanpa nama"
+      ? "Oke, tanpa nama nggak apa-apa."
+      : "Makasih, " + data.nama + ".") +
+    " Kamu asal mana? Nias Utara, Gunungsitoli, Nias Barat, Nias tengah (Gido), atau Nias Selatan?"
+  );
+}
+
+// Gemini penjaga: nilai pesan user ini jawaban terjemahan atau ngobrol lain.
+async function nilaiPesan(teks, kalimat, nama) {
+  const perintah = `Kamu penjaga kelas Bahasa Nias. Guru bernama ${nama} sedang ditanya:
+Bahasa Niasnya "${kalimat}" apa?
+Guru menjawab: "${teks}"
+
+Tugasmu HANYA menilai, bukan menerjemahkan.
+
+Aturan keras:
+- "jawaban" HANYA kalau jawaban itu Bahasa Nias, bukan bahasa Indonesia. Walau ejaannya belum rapi tetap jawaban, asal kata-katanya Bahasa Nias.
+- Kalau jawaban itu bisa dibaca sebagai kalimat bahasa Indonesia yang wajar, itu PASTI bukan jawaban. Contoh: "kamu umur berapa?" itu bahasa Indonesia, jadi "ngobrol". Contoh: "saya sudah makan" itu bahasa Indonesia, jadi "ngobrol", bukan jawaban.
+- "ngobrol" kalau itu pertanyaan, komentar, atau obrolan di luar pelajaran, termasuk nanya soal kamu, umurmu, atau kenapa-kenapa.
+- "ngaco" kalau nggak nyambung sama sekali, asal ketik huruf, atau cuma satu kata Indonesia yang bukan terjemahan.
+- Ragu antara jawaban dan ngobrol? Pilih "ngobrol". Lebih baik nanya ulang daripada nyimpan data kotor.
+
+Balas HANYA JSON: {"jenis":"jawaban|ngobrol|ngaco","balasan":"..."}
+Isi "balasan" hanya kalau jenis ngobrol: jawab pertanyaannya singkat ramah 1-2 kalimat WAJIB bahasa Indonesia sederhana. DILARANG pakai Bahasa Nias sama sekali, karena kamu belum bisa Bahasa Nias, kamu baru belajar. DILARANG nanya kalimat berikutnya di balasan, itu urusan sistem. Selain itu kosongkan.`;
+  const hasil = await tanyaGemini(perintah, 200);
+  if (hasil && ["jawaban", "ngobrol", "ngaco"].includes(hasil.jenis))
+    return hasil;
+  return { jenis: "jawaban" };
+}
+
+async function prosesOno(teks, penyimpanan) {
+  const data = (await penyimpanan.baca()) || {};
+  if (!data.ajaran) data.ajaran = [];
+  if (typeof data.posisi !== "number") data.posisi = 0;
+  const simpan = () => penyimpanan.tulis(data);
+  const t = (teks || "").trim();
+  const rendah = t.toLowerCase();
+  // Perintah pendek dibersihkan dulu: "ketik lewati", "Lewati.", "lewati!"
+  // semua dianggap perintah lewati.
+  const perintahKecil = rendah
+    .replace(/^ketik\s+/, "")
+    .replace(/[.!?]+$/, "")
+    .trim();
+
+  if (t === "__mulai__") {
+    if (!data.nama || !data.dialek) {
+      if (!data.nama && !data.dialek)
+        return (
+          "Ya'ahowu! Aku Ono Niha, aku lagi belajar Bahasa Nias dari orang Nias sendiri. " +
+          "Nanti kalau dataku sudah cukup, aku baru bisa diajak ngobrol beneran.\n\n" +
+          "Mau bantu ngajarin aku? Nama kamu siapa? Kalau nggak mau sebut nama juga boleh. Terus kamu asal mana? Nias Utara, Gunungsitoli, Nias Barat, Nias tengah (Gido), atau Nias Selatan?"
+        );
+      return "Ya'ahowu lagi!\n\n" + tanyaYangKurang(data, "");
+    }
+    return (
+      "Ya'ahowu lagi" +
+      (data.nama === "Tanpa nama" ? "" : ", " + data.nama) +
+      "! Kamu sudah ngajarin aku " +
+      data.ajaran.length +
+      " dialog. Lanjut ya.\n\n" +
+      pertanyaan(data)
+    );
+  }
+
+  // Tahap perkenalan: Gemini yang baca, kode lokal cuma cadangan.
+  if (!data.nama || !data.dialek) {
+    const hasil = (await bacaPerkenalan(t, data)) || bacaPerkenalanLokal(t);
+    if (hasil.nama && !data.nama) data.nama = hasil.nama;
+    if (hasil.menolakNama && !data.nama) data.nama = "Tanpa nama";
+    if (hasil.asal && !data.dialek) data.dialek = hasil.asal;
+    await simpan();
+    if (!data.nama || !data.dialek) return tanyaYangKurang(data, hasil.balasan);
+    return (
+      (data.nama === "Tanpa nama"
+        ? "Oke, tanpa nama juga nggak apa-apa. Asal " + data.dialek + " ya."
+        : "Makasih, " + data.nama + " dari " + data.dialek + ".") +
+      " Kita mulai yang gampang ya.\n\n" +
+      pertanyaan(data)
+    );
+  }
+
+  if (perintahKecil === "lewati" || perintahKecil === "skip") {
+    data.posisi += 1;
+    await simpan();
+    return "Oke, lewati dulu.\n\n" + pertanyaan(data);
+  }
+  if (perintahKecil === "batalkan" || perintahKecil === "batal") {
+    const terakhir = data.ajaran.pop();
+    if (!terakhir)
+      return "Belum ada ajaran yang bisa dibatalkan.\n\n" + pertanyaan(data);
+    // Balik ke kalimat ajaran terakhir itu, biar bisa dijawab ulang.
+    const idx = KALIMAT.indexOf(terakhir.indonesia);
+    if (idx >= 0) data.posisi = idx;
+    await simpan();
+    return (
+      'Oke, ajaran terakhir kuhapus: "' +
+      terakhir.indonesia +
+      '" = "' +
+      terakhir.nias +
+      '". Sumbanganmu sekarang ' +
+      data.ajaran.length +
+      " dialog.\n\n" +
+      pertanyaan(data)
+    );
+  }
+  if (/^(sudah dulu|berhenti|stop|selesai)$/.test(perintahKecil))
+    return (
+      "Siap, makasih ya" +
+      (data.nama === "Tanpa nama" ? "" : " " + data.nama) +
+      ". Total sumbanganmu " +
+      data.ajaran.length +
+      " dialog. Kapan-kapan lanjut lagi, aku ingat sampai mana."
+    );
+  if (/^(progres|total|sumbanganku)$/.test(perintahKecil))
+    return (
+      "Sumbanganmu sejauh ini: " +
+      data.ajaran.length +
+      " dialog, dialek " +
+      data.dialek +
+      ". Target kita 2.000 dialog sebelum aku rilis.\n\n" +
+      pertanyaan(data)
+    );
+
+  if (data.posisi >= KALIMAT.length) return pertanyaan(data);
+
+  const nilai = await nilaiPesan(t, KALIMAT[data.posisi], data.nama);
+  if (nilai.jenis === "ngobrol")
+    return (
+      (nilai.balasan || "Hehe, nanti ya.") +
+      "\n\nBalik ke pelajaran yuk.\n\n" +
+      pertanyaan(data)
+    );
+  if (nilai.jenis === "ngaco")
+    return (
+      "Hmm, itu kayaknya bukan Bahasa Niasnya deh. Coba lagi ya, atau jawab: lewati kalau nggak tahu.\n\n" +
+      pertanyaan(data)
+    );
+
+  data.ajaran.push({
+    indonesia: KALIMAT[data.posisi],
+    nias: t,
+    nama: data.nama,
+    dialek: data.dialek,
+    tanggal: new Date().toISOString(),
+    status: "menunggu",
+  });
+  data.posisi += 1;
+  await simpan();
+  const makasih = MAKASIH[data.ajaran.length % MAKASIH.length];
+  return (
+    makasih +
+    " Sumbanganmu: " +
+    data.ajaran.length +
+    " dialog.\n\n" +
+    pertanyaan(data)
+  );
+}
+
+module.exports = { prosesOno };

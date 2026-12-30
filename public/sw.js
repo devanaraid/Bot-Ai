@@ -1,4 +1,4 @@
-const CACHE = "neva-v2";
+const CACHE = "neva-v3";
 const FILE_INTI = [
   "/",
   "/index.html",
@@ -7,6 +7,7 @@ const FILE_INTI = [
   "/icon-512.png",
   "/js/rani.js",
   "/js/bimo.js",
+  "/js/ono.js",
 ];
 
 self.addEventListener("install", (e) => {

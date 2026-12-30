@@ -1,4 +1,4 @@
-﻿.env
+.env
 .env.*
 !.env.example
 node_modules/
@@ -8,3 +8,5 @@ keuangan.json
 bimo-limit.json
 config.json
 *.bak
+data/
+arsip/

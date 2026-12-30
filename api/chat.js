@@ -3,6 +3,7 @@
 
 const { prosesRani } = require("../karyawan/rani");
 const { prosesBimo } = require("../karyawan/bimo");
+const { prosesOno } = require("../karyawan/ononiha/ono");
 const { bacaStruk } = require("../karyawan/struk");
 
 const REDIS_URL =
@@ -45,6 +46,7 @@ function penyimpanan(kunci) {
 
 const bukuRani = penyimpanan("neva:keuangan");
 const limitBimo = penyimpanan("neva:bimo-limit");
+const bukuOno = penyimpanan("neva:ono");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST")
@@ -89,6 +91,8 @@ module.exports = async function handler(req, res) {
         bukuRani,
         Array.isArray(riwayat) ? riwayat : [],
       );
+    } else if (karyawan === "ono") {
+      balasan = await prosesOno(String(pesan || ""), bukuOno);
     } else {
       balasan = await prosesBimo(
         String(pesan || ""),
