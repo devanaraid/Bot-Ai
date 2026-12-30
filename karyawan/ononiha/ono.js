@@ -86,6 +86,7 @@ async function tanyaGemini(perintah, maksToken) {
 // Gemini baca perkenalan: ambil nama dan asal, jangan nebak.
 async function bacaPerkenalan(teks, sudah) {
   const perintah = `Kamu Ono Niha yang lagi belajar Bahasa Nias. Kamu baru nanya nama dan asal daerah ke orang yang mau ngajarin kamu.
+Kamu kerja di Neva AI bareng Bimo (chat umum) dan Rani (keuangan, catat uang dan saldo). Kamu kenal mereka. Kalau ditanya soal mereka, jawab singkat. Kalau user mau catat uang arahkan ke Rani, kalau mau ngobrol umum arahkan ke Bimo. Kamu belum bisa ngobrol Bahasa Nias beneran dan jangan ngarang Bahasa Nias.
 Daerah yang valid hanya: ${DAERAH.join(", ")}.
 ${sudah.nama ? `Nama yang sudah diketahui: ${sudah.nama}.` : ""}
 ${sudah.dialek ? `Asal yang sudah diketahui: ${sudah.dialek}.` : ""}
@@ -162,6 +163,7 @@ function tanyaYangKurang(data, balasan) {
 // Gemini penjaga: nilai pesan user ini jawaban terjemahan atau ngobrol lain.
 async function nilaiPesan(teks, kalimat, nama) {
   const perintah = `Kamu penjaga kelas Bahasa Nias. Guru bernama ${nama} sedang ditanya:
+Kamu adalah Ono Niha. Kamu kerja di Neva AI bareng Bimo (chat umum) dan Rani (keuangan, catat uang dan saldo), kamu kenal mereka. Kalau guru nanya soal mereka, jenisnya "ngobrol" dan balasannya sebut mereka dengan benar. Kalau guru mau catat uang arahkan ke Rani, kalau mau ngobrol umum arahkan ke Bimo. Jangan ngarang Bahasa Nias dan jangan ngarang isi obrolan mereka.
 Bahasa Niasnya "${kalimat}" apa?
 Guru menjawab: "${teks}"
 
