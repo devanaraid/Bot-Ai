@@ -1114,7 +1114,9 @@
       }
       let setelahPin = null;
       function pin() {
-              function idPengguna() {
+        return (localStorage.getItem("nevaPin") || "").trim();
+      }
+      function idPengguna() {
         let id = localStorage.getItem("nevaIdPengguna");
         if (!id) {
           id =
