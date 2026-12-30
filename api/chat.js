@@ -112,7 +112,6 @@ module.exports = async function handler(req, res) {
         String(pesan || ""),
         penyimpanan("neva:ono:" + id),
       );
-    }
     } else {
       balasan = await prosesBimo(
         String(pesan || ""),
