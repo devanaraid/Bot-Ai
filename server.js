@@ -4,6 +4,15 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+// Baca .env lokal (di Vercel otomatis, di laptop manual)
+try {
+  for (const baris of fs
+    .readFileSync(path.join(__dirname, ".env"), "utf8")
+    .split("\n")) {
+    const cocok = baris.match(/^\s*([^#=]+?)\s*=\s*(.*)\s*$/);
+    if (cocok && !process.env[cocok[1]]) process.env[cocok[1]] = cocok[2];
+  }
+} catch {}
 const { prosesRani } = require("./karyawan/rani");
 const { prosesBimo } = require("./karyawan/bimo");
 const { bacaStruk } = require("./karyawan/struk");
@@ -28,8 +37,8 @@ function penyimpananFile(namaFile) {
   };
 }
 
-const bukuRani = penyimpananFile("keuangan.json");
-const limitBimo = penyimpananFile("bimo-limit.json");
+const bukuRani = penyimpananFile("data/keuangan.json");
+const limitBimo = penyimpananFile("data/bimo-limit.json");
 
 const TIPE = {
   ".html": "text/html; charset=utf-8",
@@ -67,6 +76,8 @@ const server = http.createServer(async (req, res) => {
         });
       if (String(pin || "") !== String(process.env.APP_PIN))
         return kirimJSON(res, 401, { balasan: "PIN salah." });
+      if (isi.aksi === "cekPin")
+        return kirimJSON(res, 200, { balasan: "PIN benar." });
       if ((!pesan || !String(pesan).trim()) && !gambar)
         return kirimJSON(res, 400, { balasan: "Pesannya kosong." });
 
