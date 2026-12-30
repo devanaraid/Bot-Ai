@@ -10,103 +10,182 @@
       }
       body {
         margin: 0;
-        font-family: system-ui, sans-serif;
-        background: #f4f6f8;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: #eef4f1;
         color: #1c2733;
       }
-      .bungkus {
-        max-width: 860px;
-        margin: 0 auto;
-        padding: 20px 16px 48px;
+      .kepala {
+        background: linear-gradient(135deg, #1e7a4c, #2f9e6e 55%, #57b98a);
+        color: #fff;
+        padding: 34px 16px 54px;
       }
-      h1 {
-        font-size: 22px;
-        margin: 8px 0 4px;
+      .kepala .dalam {
+        max-width: 880px;
+        margin: 0 auto;
+      }
+      .kepala h1 {
+        margin: 0;
+        font-size: 28px;
+        letter-spacing: -0.02em;
+      }
+      .kepala p {
+        margin: 6px 0 0;
+        opacity: 0.88;
+        font-size: 14px;
+      }
+      .bungkus {
+        max-width: 880px;
+        margin: -34px auto 0;
+        padding: 0 16px 52px;
+      }
+      .kartu {
+        background: #fff;
+        border-radius: 18px;
+        padding: 20px;
+        margin-top: 16px;
+        box-shadow: 0 6px 24px rgba(28, 60, 44, 0.08);
+      }
+      .angka {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 14px;
+      }
+      .angka .kartu {
+        margin-top: 0;
+        text-align: left;
+        padding: 18px;
+      }
+      .ikon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 19px;
+        margin-bottom: 10px;
+      }
+      .hijau {
+        background: #e2f4ea;
+      }
+      .biru {
+        background: #e3eefb;
+      }
+      .kuning {
+        background: #fff3d6;
+      }
+      .ungu {
+        background: #efe7fb;
+      }
+      .besar {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+      .label {
+        color: #66788a;
+        font-size: 13px;
+        margin-top: 6px;
+        line-height: 1.45;
+      }
+      .bar {
+        height: 9px;
+        background: #e8eef4;
+        border-radius: 99px;
+        overflow: hidden;
+        margin-top: 12px;
+      }
+      .isi {
+        height: 100%;
+        background: linear-gradient(90deg, #2f9e6e, #57b98a);
+        border-radius: 99px;
+        transition: width 0.5s ease;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0 0 4px;
+        letter-spacing: -0.01em;
       }
       .kecil {
         color: #66788a;
         font-size: 13px;
       }
-      .kartu {
-        background: #fff;
-        border-radius: 14px;
-        padding: 16px;
-        margin-top: 14px;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-      }
-      .angka {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 12px;
-        margin-top: 14px;
-      }
-      .angka .kartu {
-        margin-top: 0;
-        text-align: center;
-      }
-      .besar {
-        font-size: 28px;
-        font-weight: 700;
-      }
-      .label {
-        color: #66788a;
-        font-size: 13px;
-        margin-top: 2px;
-      }
-      h2 {
-        font-size: 16px;
-        margin: 0 0 12px;
-      }
       table {
         width: 100%;
         border-collapse: collapse;
         font-size: 14px;
+        margin-top: 10px;
       }
       th,
       td {
         text-align: left;
-        padding: 8px 6px;
+        padding: 10px 6px;
         border-bottom: 1px solid #edf1f5;
-        vertical-align: top;
+        vertical-align: middle;
       }
       th {
-        color: #66788a;
+        color: #8a9bab;
         font-weight: 600;
-        font-size: 12px;
+        font-size: 11px;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.06em;
       }
-      .bar {
-        height: 10px;
-        background: #e8eef4;
-        border-radius: 99px;
-        overflow: hidden;
-        margin: 6px 0 4px;
+      tr:last-child td {
+        border-bottom: none;
       }
-      .isi {
-        height: 100%;
-        background: #2f9e6e;
+      .medali {
+        font-size: 18px;
+      }
+      .nomor {
+        display: inline-grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #eef3f8;
+        color: #47617a;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .daerah {
+        display: inline-block;
+        font-size: 12px;
+        padding: 3px 10px;
         border-radius: 99px;
+        background: #e2f4ea;
+        color: #1e7a4c;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .jumlah {
+        font-weight: 800;
+        font-size: 16px;
       }
       .file {
-        padding: 10px 0;
+        padding: 14px 0;
         border-bottom: 1px solid #edf1f5;
       }
       .file:last-child {
         border-bottom: none;
+        padding-bottom: 2px;
       }
       .baris {
         display: flex;
         justify-content: space-between;
+        align-items: center;
         gap: 10px;
         font-size: 14px;
       }
       .lencana {
         font-size: 12px;
-        padding: 2px 9px;
+        padding: 3px 11px;
         border-radius: 99px;
         background: #eef3f8;
         color: #47617a;
+        font-weight: 600;
         white-space: nowrap;
       }
       .selesai {
@@ -119,42 +198,89 @@
       }
       input {
         width: 100%;
-        padding: 12px;
-        font-size: 16px;
-        border: 1px solid #d5dee7;
-        border-radius: 10px;
+        padding: 14px;
+        font-size: 17px;
+        border: 1.5px solid #d5dee7;
+        border-radius: 12px;
+        margin-top: 12px;
+        outline: none;
+      }
+      input:focus {
+        border-color: #2f9e6e;
       }
       button {
         width: 100%;
-        padding: 12px;
+        padding: 14px;
         margin-top: 10px;
         font-size: 15px;
-        font-weight: 600;
+        font-weight: 700;
         border: none;
-        border-radius: 10px;
+        border-radius: 12px;
         background: #2f9e6e;
         color: #fff;
         cursor: pointer;
+      }
+      button:active {
+        transform: scale(0.99);
+      }
+      .segar {
+        width: auto;
+        padding: 9px 16px;
+        margin: 0;
+        font-size: 13px;
+        background: #e2f4ea;
+        color: #1e7a4c;
+      }
+      .atas {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
       }
       .error {
         color: #c0392b;
         font-size: 14px;
         margin-top: 10px;
       }
+      .kosong {
+        text-align: center;
+        color: #8a9bab;
+        padding: 26px 10px;
+        font-size: 14px;
+      }
       .sembunyi {
         display: none;
+      }
+      @media (max-width: 560px) {
+        .kepala h1 {
+          font-size: 24px;
+        }
+        .besar {
+          font-size: 25px;
+        }
+        th:nth-child(5),
+        td:nth-child(5) {
+          display: none;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="bungkus">
-      <h1>Data Ono Niha</h1>
-      <div class="kecil">
-        Siapa yang ngajarin, dari daerah mana, dan progres file kalimatnya.
+    <div class="kepala">
+      <div class="dalam">
+        <h1>🌿 Data Ono Niha</h1>
+        <p>
+          Siapa yang ngajarin, dari daerah mana, dan sudah sampai file berapa.
+        </p>
       </div>
+    </div>
 
+    <div class="bungkus">
       <div class="kartu" id="kotakPin">
         <h2>Masukin PIN</h2>
+        <div class="kecil">
+          Halaman ini khusus kamu, pakai PIN aplikasi Neva AI.
+        </div>
         <input
           id="pin"
           type="password"
@@ -168,35 +294,51 @@
       <div id="hasil" class="sembunyi">
         <div class="angka">
           <div class="kartu">
+            <div class="ikon hijau">💬</div>
             <div class="besar" id="totalDialog">-</div>
             <div class="label" id="targetDialog"></div>
+            <div class="bar">
+              <div class="isi" id="barDialog" style="width: 0%"></div>
+            </div>
           </div>
           <div class="kartu">
+            <div class="ikon biru">📖</div>
             <div class="besar" id="kataUnik">-</div>
             <div class="label" id="targetKata"></div>
+            <div class="bar">
+              <div class="isi" id="barKata" style="width: 0%"></div>
+            </div>
           </div>
           <div class="kartu">
+            <div class="ikon ungu">🧑‍🏫</div>
             <div class="besar" id="pengajar">-</div>
-            <div class="label">orang ngajarin</div>
+            <div class="label">orang sudah ngajarin Ono</div>
           </div>
           <div class="kartu">
+            <div class="ikon kuning">⏳</div>
             <div class="besar" id="menunggu">-</div>
-            <div class="label">menunggu disetujui</div>
+            <div class="label">dialog menunggu disetujui</div>
           </div>
         </div>
 
         <div class="kartu">
-          <h2>Progres File Kalimat</h2>
+          <div class="atas">
+            <h2>📂 Progres File Kalimat</h2>
+            <button class="segar" id="tombolSegar">↻ Segarkan</button>
+          </div>
           <div class="kecil" id="ringkasanFile"></div>
           <div id="daftarFile"></div>
         </div>
 
         <div class="kartu">
-          <h2>Paling Banyak Ngajarin</h2>
+          <h2>🏆 Paling Banyak Ngajarin</h2>
+          <div class="kecil">
+            Nama-nama ini yang nanti dicatat sebagai penyumbang Ono Niha.
+          </div>
           <table>
             <thead>
               <tr>
-                <th>#</th>
+                <th></th>
                 <th>Nama</th>
                 <th>Daerah</th>
                 <th>Dialog</th>
@@ -208,7 +350,7 @@
         </div>
 
         <div class="kartu">
-          <h2>20 Ajaran Terakhir</h2>
+          <h2>🕘 20 Ajaran Terakhir</h2>
           <table>
             <thead>
               <tr>
@@ -244,6 +386,8 @@
               month: "short",
             })
           : "-";
+      const persen = (a, b) => Math.min(100, b ? (a / b) * 100 : 0) + "%";
+      const medali = ["🥇", "🥈", "🥉"];
 
       async function muat() {
         $("error").textContent = "";
@@ -268,10 +412,13 @@
         $("hasil").classList.remove("sembunyi");
         $("totalDialog").textContent = d.totalDialog.toLocaleString("id-ID");
         $("targetDialog").textContent =
-          "dialog dari target " + d.targetDialog.toLocaleString("id-ID");
+          "dialog terkumpul dari target " +
+          d.targetDialog.toLocaleString("id-ID");
+        $("barDialog").style.width = persen(d.totalDialog, d.targetDialog);
         $("kataUnik").textContent = d.kataUnik.toLocaleString("id-ID");
         $("targetKata").textContent =
-          "kata unik, target " + d.targetKata.toLocaleString("id-ID");
+          "kata unik dari target " + d.targetKata.toLocaleString("id-ID");
+        $("barKata").style.width = persen(d.kataUnik, d.targetKata);
         $("pengajar").textContent = d.peringkat.length;
         $("menunggu").textContent = d.menunggu;
         $("ringkasanFile").textContent =
@@ -293,8 +440,8 @@
         <strong>File ${f.nomor}</strong>
         <span class="lencana ${f.status === "selesai" ? "selesai" : f.status === "lagi jalan" ? "jalan" : ""}">${aman(f.status)}</span>
       </div>
-      <div class="bar"><div class="isi" style="width:${(f.terjawab / f.total) * 100}%"></div></div>
-      <div class="kecil">${f.terjawab} dari ${f.total} kalimat, sisa ${f.sisa}</div>
+      <div class="bar"><div class="isi" style="width:${persen(f.terjawab, f.total)}"></div></div>
+      <div class="kecil" style="margin-top:6px">${f.terjawab} dari ${f.total} kalimat, sisa ${f.sisa}</div>
     </div>`,
           )
           .join("");
@@ -304,15 +451,15 @@
               .map(
                 (p, i) => `
     <tr>
-      <td>${i + 1}</td>
+      <td>${medali[i] ? '<span class="medali">' + medali[i] + "</span>" : '<span class="nomor">' + (i + 1) + "</span>"}</td>
       <td><strong>${aman(p.nama)}</strong></td>
-      <td>${aman(p.daerah)}</td>
-      <td>${p.jumlah}</td>
-      <td>${tanggal(p.terakhir)}</td>
+      <td><span class="daerah">${aman(p.daerah)}</span></td>
+      <td class="jumlah">${p.jumlah}</td>
+      <td class="kecil">${tanggal(p.terakhir)}</td>
     </tr>`,
               )
               .join("")
-          : '<tr><td colspan="5">Belum ada yang ngajarin.</td></tr>';
+          : '<tr><td colspan="5"><div class="kosong">Belum ada yang ngajarin. Yang pertama bakal jadi peringkat 1 🏆</div></td></tr>';
 
         $("terakhir").innerHTML = d.terakhir.length
           ? d.terakhir
@@ -320,15 +467,16 @@
                 (a) => `
     <tr>
       <td>${aman(a.indonesia)}</td>
-      <td>${aman(a.nias)}</td>
+      <td><strong>${aman(a.nias)}</strong></td>
       <td>${aman(a.nama || "Anonim")}<br><span class="kecil">${aman(a.dialek || "-")}</span></td>
     </tr>`,
               )
               .join("")
-          : '<tr><td colspan="3">Belum ada ajaran masuk.</td></tr>';
+          : '<tr><td colspan="3"><div class="kosong">Belum ada ajaran masuk.</div></td></tr>';
       }
 
       $("tombol").addEventListener("click", muat);
+      $("tombolSegar").addEventListener("click", muat);
       $("pin").addEventListener("keydown", (e) => {
         if (e.key === "Enter") muat();
       });

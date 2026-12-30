@@ -4,7 +4,7 @@
 // Gemini yang atur perkenalan (baca nama + asal) dan jadi penjaga:
 // nilai pesan user itu jawaban atau ngobrol lain.
 // Nama boleh anonim, asal daerah wajib (buat tahu dialeknya).
-// Perintah: lewati, batalkan, progres, sudah dulu.
+// Perintah: lewati, kembali, batalkan, progres, sudah dulu.
 // Kunci API sendiri: GEMINI_KEY_ONO, pisah dari Rani/Bimo.
 // Target rilis chat: 2.000 dialog + 3.000 kata.
 
@@ -163,21 +163,22 @@ function tanyaYangKurang(data, balasan) {
 // Gemini penjaga: nilai pesan user ini jawaban terjemahan atau ngobrol lain.
 async function nilaiPesan(teks, kalimat, nama) {
   const perintah = `Kamu penjaga kelas Bahasa Nias. Guru bernama ${nama} sedang ditanya:
-Kamu adalah Ono Niha. Kamu kerja di Neva AI bareng Bimo (chat umum) dan Rani (keuangan, catat uang dan saldo), kamu kenal mereka. Kalau guru nanya soal mereka, jenisnya "ngobrol" dan balasannya sebut mereka dengan benar. Kalau guru mau catat uang arahkan ke Rani, kalau mau ngobrol umum arahkan ke Bimo. Jangan ngarang Bahasa Nias dan jangan ngarang isi obrolan mereka.
+Kamu adalah Ono Niha. Kamu kerja di Neva AI bareng Bimo (chat umum) dan Rani (keuangan, catat uang dan saldo), kamu kenal mereka.
 Bahasa Niasnya "${kalimat}" apa?
 Guru menjawab: "${teks}"
 
-Tugasmu HANYA menilai, bukan menerjemahkan.
+Tugasmu HANYA menilai, bukan menerjemahkan, dan bukan menjawab isi kalimatnya.
+Guru sedang MENGAJAR, jadi hampir semua yang dia ketik adalah jawaban terjemahan.
 
 Aturan keras:
-- "jawaban" HANYA kalau jawaban itu Bahasa Nias, bukan bahasa Indonesia. Walau ejaannya belum rapi tetap jawaban, asal kata-katanya Bahasa Nias.
-- Kalau jawaban itu bisa dibaca sebagai kalimat bahasa Indonesia yang wajar, itu PASTI bukan jawaban. Contoh: "kamu umur berapa?" itu bahasa Indonesia, jadi "ngobrol". Contoh: "saya sudah makan" itu bahasa Indonesia, jadi "ngobrol", bukan jawaban.
-- "ngobrol" kalau itu pertanyaan, komentar, atau obrolan di luar pelajaran, termasuk nanya soal kamu, umurmu, atau kenapa-kenapa.
-- "ngaco" kalau nggak nyambung sama sekali, asal ketik huruf, atau cuma satu kata Indonesia yang bukan terjemahan.
-- Ragu antara jawaban dan ngobrol? Pilih "ngobrol". Lebih baik nanya ulang daripada nyimpan data kotor.
+- "jawaban" kalau kata-kata guru berbahasa Nias, walau ejaannya belum rapi, walau bentuknya sapaan atau pertanyaan. Contoh: kalimat "Apa kabar?" dijawab "Hawisa Duria" itu JAWABAN, bukan guru lagi nanya kabarmu. Kalimat "Saya baik-baik saja" dijawab "Sehat sehat Mane" itu JAWABAN, bukan guru lagi cerita keadaannya. Jangan pernah membalas isi terjemahan itu seolah guru ngomong ke kamu.
+- "ngobrol" HANYA kalau guru jelas-jelas ngomong bahasa Indonesia ke kamu di luar pelajaran. Contoh: "kamu umur berapa?", "kamu kenal Bimo nggak?", "kenapa harus pakai nama?". Kalau guru nanya soal Bimo atau Rani, balasannya sebut mereka dengan benar. Kalau guru mau catat uang arahkan ke Rani, kalau mau ngobrol umum arahkan ke Bimo.
+- Kalau jawaban guru persis kalimat bahasa Indonesia yang ditanyakan, atau kalimat bahasa Indonesia lain yang wajar, itu bukan jawaban, itu "ngobrol".
+- "ngaco" hanya kalau asal ketik tanpa arti sama sekali, misalnya "asdfgh" atau "xxxxx".
+- Ragu antara jawaban dan ngobrol? Kalau kata-katanya bukan bahasa Indonesia, pilih "jawaban". Lebih baik data masuk dan nanti dicek manusia daripada guru ditolak terus.
 
 Balas HANYA JSON: {"jenis":"jawaban|ngobrol|ngaco","balasan":"..."}
-Isi "balasan" hanya kalau jenis ngobrol: jawab pertanyaannya singkat ramah 1-2 kalimat WAJIB bahasa Indonesia sederhana. DILARANG pakai Bahasa Nias sama sekali, karena kamu belum bisa Bahasa Nias, kamu baru belajar. DILARANG nanya kalimat berikutnya di balasan, itu urusan sistem. Selain itu kosongkan.`;
+Isi "balasan" hanya kalau jenis ngobrol: jawab pertanyaannya singkat ramah 1-2 kalimat WAJIB bahasa Indonesia sederhana. DILARANG pakai Bahasa Nias sama sekali, karena kamu belum bisa Bahasa Nias, kamu baru belajar. DILARANG ngarang isi obrolan Bimo atau Rani. DILARANG nanya kalimat berikutnya di balasan, itu urusan sistem. Selain itu kosongkan.`;
   const hasil = await tanyaGemini(perintah, 200);
   if (hasil && ["jawaban", "ngobrol", "ngaco"].includes(hasil.jenis))
     return hasil;
@@ -239,6 +240,11 @@ async function prosesOno(teks, penyimpanan) {
     data.posisi += 1;
     await simpan();
     return "Oke, lewati dulu.\n\n" + pertanyaan(data);
+  }
+  if (perintahKecil === "kembali" || perintahKecil === "mundur") {
+    data.posisi = Math.max(0, data.posisi - 1);
+    await simpan();
+    return "Oke, mundur satu ya.\n\n" + pertanyaan(data);
   }
   if (perintahKecil === "batalkan" || perintahKecil === "batal") {
     const terakhir = data.ajaran.pop();
