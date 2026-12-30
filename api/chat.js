@@ -60,7 +60,8 @@ module.exports = async function handler(req, res) {
   if (req.method !== "POST")
     return res.status(405).json({ balasan: "Pakai POST ya." });
 
-  const { karyawan, pesan, pin, riwayat, versi, gambar, aksi } = req.body || {};
+  const { karyawan, pesan, pin, riwayat, versi, gambar, aksi, idPengguna } =
+    req.body || {};
 
   if (!process.env.APP_PIN)
     return res
@@ -99,8 +100,19 @@ module.exports = async function handler(req, res) {
         bukuRani,
         Array.isArray(riwayat) ? riwayat : [],
       );
-    } else if (karyawan === "ono") {
-      balasan = await prosesOno(String(pesan || ""), bukuOno);
+        } else if (karyawan === "ono") {
+      // Buku Ono dipisah per HP: neva:ono:<idPengguna>.
+      // ID dicatat di daftar biar halaman data bisa baca semua buku.
+      const id = /^[a-zA-Z0-9-]{8,64}$/.test(String(idPengguna || ""))
+        ? String(idPengguna)
+        : "umum";
+      if (REDIS_URL && REDIS_TOKEN)
+        await perintahRedis(["SADD", "neva:ono:daftar", id]).catch(() => {});
+      balasan = await prosesOno(
+        String(pesan || ""),
+        penyimpanan("neva:ono:" + id),
+      );
+    }
     } else {
       balasan = await prosesBimo(
         String(pesan || ""),

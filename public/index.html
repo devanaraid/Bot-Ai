@@ -1114,7 +1114,16 @@
       }
       let setelahPin = null;
       function pin() {
-        return (localStorage.getItem("nevaPin") || "").trim();
+              function idPengguna() {
+        let id = localStorage.getItem("nevaIdPengguna");
+        if (!id) {
+          id =
+            "u" +
+            Date.now().toString(36) +
+            Math.random().toString(36).slice(2, 10);
+          localStorage.setItem("nevaIdPengguna", id);
+        }
+        return id;
       }
       function tampilPin(pesanError, lanjut) {
         setelahPin = lanjut || null;
@@ -1468,6 +1477,7 @@
               karyawan: aktif,
               pesan: teks,
               pin: pin(),
+              idPengguna: idPengguna(),
               riwayat: sebelumnya,
               versi: versiBimo(),
               gambar: gambarKirim
