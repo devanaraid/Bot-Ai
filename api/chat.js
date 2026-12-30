@@ -12,17 +12,32 @@ const REDIS_TOKEN =
   process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "";
 const ingatan = {};
 
+// Kirim perintah ke Upstash Redis lewat REST, formatnya ["SET", kunci, isi].
+async function perintahRedis(perintah) {
+  const r = await fetch(REDIS_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${REDIS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(perintah),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error("Redis menolak: " + JSON.stringify(j));
+  return j.result;
+}
+
 function penyimpanan(kunci) {
   return {
     async baca() {
       if (!REDIS_URL || !REDIS_TOKEN) return ingatan[kunci] || null;
-      const r = await fetch(`${REDIS_URL}/get/${kunci}`, {
-        headers: { Authorization: `Bearer ${REDIS_TOKEN}` },
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!j.result) return null;
+      const hasil = await perintahRedis(["GET", kunci]);
+      if (!hasil) return null;
       try {
-        return JSON.parse(j.result);
+        let data = JSON.parse(hasil);
+        // Data lama sempat kebungkus JSON dua kali, buka sekalian.
+        if (typeof data === "string") data = JSON.parse(data);
+        return data && typeof data === "object" ? data : null;
       } catch {
         return null;
       }
@@ -32,14 +47,7 @@ function penyimpanan(kunci) {
         ingatan[kunci] = data;
         return;
       }
-      await fetch(`${REDIS_URL}/set/${kunci}`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${REDIS_TOKEN}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(JSON.stringify(data)),
-      });
+      await perintahRedis(["SET", kunci, JSON.stringify(data)]);
     },
   };
 }
