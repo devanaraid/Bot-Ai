@@ -833,6 +833,29 @@
       .barisSetelan .kanan { color: #9a9a94; font-size: 14px; display: flex; align-items: center; gap: 2px; }
       .barisSetelan .kanan svg { width: 18px; height: 18px; }
       .kakiSetelan { text-align: center; color: #9a9a94; font-size: 13px; margin-top: 32px; }
+      .teksSetelan { color: #44443f; line-height: 1.65; font-size: 15px; }
+      .teksSetelan h3 { color: #1c1c1a; font-size: 16px; margin: 24px 0 6px; }
+      .teksSetelan p { margin: 0 0 10px; }
+      .radioTema {
+        width: 22px; height: 22px; border-radius: 50%; flex: none;
+        border: 2px solid #c9c9c4; display: flex; align-items: center; justify-content: center;
+      }
+      .radioTema.terpilih { border-color: #4f46e5; }
+      .radioTema.terpilih::after {
+        content: ""; width: 12px; height: 12px; border-radius: 50%; background: #4f46e5;
+      }
+      .labelSegera {
+        font-size: 12px; font-weight: 700; color: #92400e; background: #fef3c7;
+        padding: 3px 9px; border-radius: 999px;
+      }
+      .contohChip {
+        border: 1px solid #dddfe2; background: #fff; border-radius: 999px;
+        padding: 8px 14px; font-size: 14px; margin: 0 6px 8px 0; color: #1c1c1a;
+      }
+      .kepalaTentang { text-align: center; padding: 18px 0 6px; }
+      .kepalaTentang img { width: 84px; height: 84px; border-radius: 22px; }
+      .kepalaTentang b { display: block; font-size: 22px; margin-top: 10px; }
+      .kepalaTentang span { color: #6b6b66; font-size: 14px; }
     </style>
   </head>
 
@@ -887,7 +910,7 @@
     <div id="layarSetelan">
       <div class="kepalaSetelan">
         <button class="lingkaran" onclick="tutupSetelan()" title="Kembali" id="tombolKembaliSetelan"></button>
-        <b>Setelan</b>
+        <b id="judulSetelan">Setelan</b>
       </div>
       <div class="isiSetelan" id="isiSetelan"></div>
     </div>
@@ -1127,9 +1150,16 @@
       }
       async function klikFb() {
         if (penggunaFb) {
-          if (!confirm("Keluar dari akun " + penggunaFb.nama + "?")) return;
-          await fetch("/api/auth/saya", { method: "POST" }).catch(() => {});
-          location.reload();
+          tanyaDialog(
+            "Keluar dari akun?",
+            "Kamu keluar sebagai " + penggunaFb.nama + ". Ajaranmu ke Ono tetap tersimpan di akunmu, masuk lagi kapan pun bisa.",
+            "Keluar",
+            async () => {
+              await fetch("/api/auth/saya", { method: "POST" }).catch(() => {});
+              location.reload();
+            },
+            true,
+          );
           return;
         }
         location.href = "/api/auth/facebook?perangkat=" + idPengguna();
@@ -1144,6 +1174,8 @@
           : '<button class="barisSetelan" onclick="' + aksi + '">' + isi + "</button>";
       }
       function bukaSetelan() {
+        diSubSetelan = false;
+        document.getElementById("judulSetelan").textContent = "Setelan";
         document.getElementById("tombolKembaliSetelan").innerHTML = ikon("kembali");
         const akun = penggunaFb
           ? (penggunaFb.foto
@@ -1158,19 +1190,73 @@
           barisSetelan("bagikan", "Bagikan Neva AI", "Kirim ke keluarga dan teman Nias", "", "bagikanNeva()") +
           barisSetelan("unduh", "Install Neva AI", "Pasang di layar utama HP", "", "installNeva()") +
           '</div><div class="judulGrup">Tampilan</div><div class="grupSetelan">' +
-          barisSetelan("matahari", "Tema", "Tampilan Neva AI", "Terang", "tanyaDialog('Tema', 'Neva AI pakai tema terang biar bersih kayak ?entity-WhatsApp�canonical_name=WhatsApp?. Tema gelap belum ada.', 'Oke')") +
+          barisSetelan("matahari", "Tema", "Tampilan Neva AI", "Terang", "bukaSubSetelan('tema')") +
           '</div><div class="judulGrup">Keamanan dan data</div><div class="grupSetelan">' +
           barisSetelan("kunci", "PIN", "Kunci Neva AI di perangkat ini", pin() ? "Aktif" : "Mati", "aturPin()") +
           barisSetelan("perisai", "Kebijakan privasi", "", "", "/privasi.html") +
           barisSetelan("sampah", "Penghapusan data", "", "", "/hapus-data.html") +
           '</div><div class="judulGrup">Lainnya</div><div class="grupSetelan">' +
-          barisSetelan("bantuan", "Bantuan", "", "", "tanyaDialog('Bantuan', 'Rani buat keuangan, contoh: kopi 15k. Bimo buat ngobrol apa aja. Ono Niha lagi belajar Bahasa Nias, ajarin dia ya.', 'Oke')") +
-          barisSetelan("info", "Tentang Neva AI", "", "v1.1.0", "tanyaDialog('Tentang Neva AI', 'Neva AI dibuat Tim Neva AI. Ada Rani, Bimo, dan Ono Niha yang belajar Bahasa Nias dari orang Nias sendiri.', 'Oke')") +
+          barisSetelan("bantuan", "Bantuan", "", "", "bukaSubSetelan('bantuan')") +
+          barisSetelan("info", "Tentang Neva AI", "", "v1.1.0", "bukaSubSetelan('tentang')") +
           '</div><div class="kakiSetelan">Neva AI v1.1.0 � Tim Neva AI</div>';
         document.getElementById("layarSetelan").classList.add("buka");
       }
+      let diSubSetelan = false;
       function tutupSetelan() {
+        if (diSubSetelan) return bukaSetelan();
         document.getElementById("layarSetelan").classList.remove("buka");
+      }
+      function cobaContoh(karyawan, teks) {
+        diSubSetelan = false;
+        document.getElementById("layarSetelan").classList.remove("buka");
+        tutupMenu();
+        pilih(karyawan);
+        const kotak = document.getElementById("pesan");
+        kotak.value = teks;
+        kotak.dispatchEvent(new Event("input"));
+        kotak.focus();
+      }
+      function bukaSubSetelan(nama) {
+        diSubSetelan = true;
+        const judul = { tema: "Tema", bantuan: "Bantuan", tentang: "Tentang Neva AI" }[nama];
+        document.getElementById("judulSetelan").textContent = judul;
+        const isi = document.getElementById("isiSetelan");
+        if (nama === "tema") {
+          const pilihan = (judulP, ket, kanan, terpilih) =>
+            '<button class="barisSetelan"><span class="radioTema' +
+            (terpilih ? " terpilih" : "") + '"></span><span class="tengah">' +
+            judulP + "<small>" + ket + '</small></span><span class="kanan">' +
+            kanan + "</span></button>";
+          isi.innerHTML =
+            '<p class="teksSetelan">Pilih tampilan Neva AI di perangkat ini.</p>' +
+            '<div class="grupSetelan">' +
+            pilihan("Terang", "Bersih dan ringan, kayak sekarang", "", true) +
+            pilihan("Gelap", "Nyaman di mata pas malam", '<span class="labelSegera">Segera</span>', false) +
+            pilihan("Ikuti perangkat", "Ngikut setelan HP kamu", '<span class="labelSegera">Segera</span>', false) +
+            "</div>";
+        } else if (nama === "bantuan") {
+          isi.innerHTML = '<div class="teksSetelan">' +
+            "<h3>Rani, keuangan</h3><p>Catat pengeluaran dan pemasukan cukup dengan nulis bebas. Rani yang ngitung saldonya.</p>" +
+            '<button class="contohChip" onclick="cobaContoh('rani', 'kopi 15k')">kopi 15k</button>' +
+            '<button class="contohChip" onclick="cobaContoh('rani', 'gaji masuk 4.500.000')">gaji masuk 4.500.000</button>' +
+            '<button class="contohChip" onclick="cobaContoh('rani', 'saldo')">saldo</button>' +
+            "<h3>Bimo, chat AI</h3><p>Ngobrol apa aja, minta caption, tanya-tanya, kirim foto juga bisa. Versinya dipilih dari tombol Instan.</p>" +
+            '<button class="contohChip" onclick="cobaContoh('bimo', 'buatkan caption jualan kopi')">buatkan caption jualan kopi</button>' +
+            "<h3>Ono Niha, belajar Bahasa Nias</h3><p>Ono lagi belajar Bahasa Nias dari orang Nias sendiri. Dia ngasih kalimat Bahasa Indonesia, kamu ajarin Bahasa Niasnya sesuai daerahmu. Makin banyak yang ngajarin, makin pintar dia.</p>" +
+            '<button class="contohChip" onclick="cobaContoh('ono', 'halo')">Mulai ngajarin Ono</button>' +
+            "<h3>Masuk pakai akun</h3><p>Masuk biar Neva kenal kamu dan ajaranmu ke Ono tetap nempel di akunmu walaupun ganti HP. Nggak masuk pun tetap bisa ngajarin Ono.</p>" +
+            "</div>";
+        } else {
+          isi.innerHTML =
+            '<div class="kepalaTentang"><img src="/icon-512.png" alt="Neva AI"><b>Neva AI</b><span>Versi 1.1.0</span></div>' +
+            '<div class="teksSetelan"><p>Neva AI dibuat oleh Tim Neva AI. Di dalamnya ada tiga karyawan: Rani yang ngurus keuangan, Bimo buat ngobrol, dan Ono Niha yang lagi belajar Bahasa Nias dari orang Nias sendiri.</p>' +
+            "<p>Ono diajarin langsung oleh penuturnya, daerah demi daerah, supaya Bahasa Nias tetap hidup dan bisa dipakai ngobrol sama AI.</p></div>" +
+            '<div class="judulGrup">Legal</div><div class="grupSetelan">' +
+            barisSetelan("perisai", "Kebijakan privasi", "", "", "/privasi.html") +
+            barisSetelan("sampah", "Penghapusan data", "", "", "/hapus-data.html") +
+            '</div><div class="kakiSetelan">Tim Neva AI</div>';
+        }
+        document.getElementById("layarSetelan").scrollTop = 0;
       }
       async function bagikanNeva() {
         const teks = "Ya'ahowu! Coba Neva AI, ada Ono Niha yang lagi belajar Bahasa Nias dari kita orang Nias sendiri. Ajarin dia ya: https://nevaai-tan.vercel.app";
