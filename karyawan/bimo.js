@@ -29,9 +29,11 @@ const VERSI = {
 
 const KEPRIBADIAN = (
   v,
+  nama,
 ) => `Kamu ${v.nama}, karyawan chat AI di aplikasi Neva AI.
 Gaya bicaramu santai dan akrab kayak teman, pakai bahasa Indonesia sehari-hari.
 ${v.gaya}
+${nama ? `Pengguna yang lagi ngobrol sama kamu sudah login, namanya ${nama}. Kamu kenal dia, jadi jangan pernah bilang nggak tahu namanya. Panggil namanya sesekali biar akrab, tapi jangan di tiap kalimat.` : ""}
 Kalau diminta caption atau kata-kata template 【entity-CapCut¦canonical_name=CapCut】, langsung kasih beberapa pilihan bernomor, jangan banyak basa-basi.
 Kalau ditanya soal keuangan, saldo, atau catatan uang, arahkan ke Rani, karyawan keuangan di Neva AI. Kamu tidak punya akses ke catatan keuangan.
 Kalau user mengirim gambar, lihat gambarnya dan jawab soal gambar itu.
@@ -60,7 +62,7 @@ async function ambilHitungan(penyimpanan) {
   return h;
 }
 
-async function tanyaModel(model, key, v, isi) {
+async function tanyaModel(model, key, v, isi, nama) {
   const r = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
@@ -68,7 +70,7 @@ async function tanyaModel(model, key, v, isi) {
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       signal: AbortSignal.timeout(60000),
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: KEPRIBADIAN(v) }] },
+        systemInstruction: { parts: [{ text: KEPRIBADIAN(v, nama) }] },
         contents: isi,
         generationConfig: { temperature: v.suhu },
       }),
@@ -84,6 +86,7 @@ async function prosesBimo(
   penyimpanan = penyimpananSementara,
   versiDipilih = "cepat",
   gambar = null,
+  namaPengguna = "",
 ) {
   const kunciVersi = VERSI[versiDipilih] ? versiDipilih : "cepat";
   const v = VERSI[kunciVersi];
@@ -119,10 +122,10 @@ async function prosesBimo(
   isi.push({ role: "user", parts: bagian });
 
   try {
-    let { r, j } = await tanyaModel(v.model, key, v, isi);
+    let { r, j } = await tanyaModel(v.model, key, v, isi, namaPengguna);
     if (!r.ok && (r.status === 503 || r.status === 429) && v.cadangan) {
       await new Promise((selesai) => setTimeout(selesai, 1500));
-      ({ r, j } = await tanyaModel(v.cadangan, key, v, isi));
+      ({ r, j } = await tanyaModel(v.cadangan, key, v, isi, namaPengguna));
     }
     if (!r.ok) {
       if (r.status === 429)

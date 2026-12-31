@@ -74,6 +74,8 @@ module.exports = async function handler(req, res) {
   if ((!pesan || !String(pesan).trim()) && !gambar)
     return res.status(400).json({ balasan: "Pesannya kosong." });
 
+  const sesiLogin = bacaSesi(req);
+  const namaLogin = sesiLogin ? sesiLogin.nama : "";
   try {
     let balasan;
     if (karyawan === "rani" && gambar) {
@@ -93,13 +95,14 @@ module.exports = async function handler(req, res) {
           " Rp" +
           Number(struk.total).toLocaleString("id-ID") +
           ".\n" +
-          (await prosesRani(perintah, bukuRani));
+          (await prosesRani(perintah, bukuRani, [], namaLogin));
       }
     } else if (karyawan === "rani") {
       balasan = await prosesRani(
         String(pesan),
         bukuRani,
         Array.isArray(riwayat) ? riwayat : [],
+        namaLogin,
       );
         } else if (karyawan === "ono") {
       // Buku Ono: kalau login Facebook, nempel di akun (neva:ono:fb-<id>),
@@ -124,6 +127,7 @@ module.exports = async function handler(req, res) {
         limitBimo,
         versi,
         gambar || null,
+        namaLogin,
       );
     }
     return res.status(200).json({ balasan });

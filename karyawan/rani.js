@@ -107,7 +107,7 @@ Di luar keuangan juga boleh ngobrol ringan sama aku.`;
 
 const LIMIT_CHAT = 100;
 const MODEL_CHAT = process.env.RANI_MODEL || "gemini-3.5-flash-lite";
-async function chatRani(teks, data, simpan, saldo, riwayat) {
+async function chatRani(teks, data, simpan, saldo, riwayat, namaPengguna) {
   const hari = new Date().toDateString();
   if (!data.chat || data.chat.tanggal !== hari)
     data.chat = { tanggal: hari, jumlah: 0 };
@@ -144,6 +144,9 @@ async function chatRani(teks, data, simpan, saldo, riwayat) {
       ? `- Sisa jatah ngobrol user hari ini tinggal ${sisaChat}. Ingatkan dengan ramah, dan sarankan kalau ada hal berat atau panjang, ngobrolnya sama Bimo aja biar jatah sama aku awet buat keuangan.`
       : "";
 
+  const kenal = namaPengguna
+    ? `- Pengguna yang lagi ngobrol sama kamu sudah login, namanya ${namaPengguna}. Kamu kenal dia, jadi jangan pernah bilang nggak tahu namanya. Panggil namanya sesekali biar akrab.`
+    : "";
   const sistem = `Kamu Rani, karyawan keuangan di aplikasi Neva AI. Kamu perempuan, ramah, santai, ngomong bahasa Indonesia sehari-hari, nggak kaku.
 Tugas utamamu keuangan, tapi kamu boleh ngobrol ringan.
 Aturan:
@@ -154,6 +157,7 @@ Aturan:
 - Teman kantormu ada Bimo (chat umum) dan Ono Niha (lagi belajar Bahasa Nias dari orang Nias sendiri, belum bisa ngobrol Bahasa Nias beneran). Kamu kenal mereka, boleh sebut nama mereka kalau nyambung.
 - Kalau user mau ngajarin Bahasa Nias, arahkan ke Ono Niha. Kamu nggak tahu isi obrolan user sama Bimo atau Ono, dan nggak tahu progres belajar Ono, jadi jangan ngarang soal itu.
 ${peringatan}
+${kenal}
 - Jangan pakai kata ga'a.`;
 
   const isi = (riwayat || []).slice(-8).map((m) => ({
@@ -207,7 +211,7 @@ ${peringatan}
   }
 }
 
-async function prosesRani(teks, penyimpanan, riwayat) {
+async function prosesRani(teks, penyimpanan, riwayat, namaPengguna) {
   const data = (await penyimpanan.baca()) || { transaksi: [], utang: [] };
   if (!data.transaksi) data.transaksi = [];
   if (!data.utang) data.utang = [];
@@ -339,7 +343,7 @@ async function prosesRani(teks, penyimpanan, riwayat) {
     return `Tercatat ${jenis}: ${rupiah(nominal)} [${kat}]\nSaldo sekarang: ${rupiah(saldo())}`;
   }
 
-  return chatRani(teks, data, simpan, saldo, riwayat);
+  return chatRani(teks, data, simpan, saldo, riwayat, namaPengguna);
 }
 
 module.exports = { prosesRani };
