@@ -856,6 +856,24 @@
       .kepalaTentang img { width: 84px; height: 84px; border-radius: 22px; }
       .kepalaTentang b { display: block; font-size: 22px; margin-top: 10px; }
       .kepalaTentang span { color: #6b6b66; font-size: 14px; }
+      #bawahSamping { display: flex; align-items: center; gap: 4px; }
+      .profilBawah {
+        flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0;
+        background: none; border: 0; padding: 8px; border-radius: 14px;
+        text-align: left; color: #1c1c1a; font-size: 14.5px;
+      }
+      .profilBawah:hover { background: #f0f2f5; }
+      .profilBawah img, .profilBawah .fotoKosong {
+        width: 36px; height: 36px; font-size: 0;
+      }
+      .profilBawah .fotoKosong svg { width: 19px; height: 19px; }
+      .profilBawah .namaProfil {
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600;
+      }
+      .profilBawah small {
+        display: block; color: #6b6b66; font-size: 12px; font-weight: 400;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
     </style>
   </head>
 
@@ -1142,6 +1160,7 @@
           const j = await r.json();
           penggunaFb = j.pengguna || null;
         } catch (e) { penggunaFb = null; }
+        gambarProfilBawah();
         const label = document.getElementById("labelFb");
         if (label)
           label.textContent = penggunaFb
@@ -1237,13 +1256,13 @@
         } else if (nama === "bantuan") {
           isi.innerHTML = '<div class="teksSetelan">' +
             "<h3>Rani, keuangan</h3><p>Catat pengeluaran dan pemasukan cukup dengan nulis bebas. Rani yang ngitung saldonya.</p>" +
-            '<button class="contohChip" onclick="cobaContoh('rani', 'kopi 15k')">kopi 15k</button>' +
-            '<button class="contohChip" onclick="cobaContoh('rani', 'gaji masuk 4.500.000')">gaji masuk 4.500.000</button>' +
-            '<button class="contohChip" onclick="cobaContoh('rani', 'saldo')">saldo</button>' +
+            '<button class="contohChip" onclick="cobaContoh(&quot;rani&quot;, &quot;kopi 15k&quot;)">kopi 15k</button>' +
+            '<button class="contohChip" onclick="cobaContoh(&quot;rani&quot;, &quot;gaji masuk 4.500.000&quot;)">gaji masuk 4.500.000</button>' +
+            '<button class="contohChip" onclick="cobaContoh(&quot;rani&quot;, &quot;saldo&quot;)">saldo</button>' +
             "<h3>Bimo, chat AI</h3><p>Ngobrol apa aja, minta caption, tanya-tanya, kirim foto juga bisa. Versinya dipilih dari tombol Instan.</p>" +
-            '<button class="contohChip" onclick="cobaContoh('bimo', 'buatkan caption jualan kopi')">buatkan caption jualan kopi</button>' +
+            '<button class="contohChip" onclick="cobaContoh(&quot;bimo&quot;, &quot;buatkan caption jualan kopi&quot;)">buatkan caption jualan kopi</button>' +
             "<h3>Ono Niha, belajar Bahasa Nias</h3><p>Ono lagi belajar Bahasa Nias dari orang Nias sendiri. Dia ngasih kalimat Bahasa Indonesia, kamu ajarin Bahasa Niasnya sesuai daerahmu. Makin banyak yang ngajarin, makin pintar dia.</p>" +
-            '<button class="contohChip" onclick="cobaContoh('ono', 'halo')">Mulai ngajarin Ono</button>' +
+            '<button class="contohChip" onclick="cobaContoh(&quot;ono&quot;, &quot;halo&quot;)">Mulai ngajarin Ono</button>' +
             "<h3>Masuk pakai akun</h3><p>Masuk biar Neva kenal kamu dan ajaranmu ke Ono tetap nempel di akunmu walaupun ganti HP. Nggak masuk pun tetap bisa ngajarin Ono.</p>" +
             "</div>";
         } else {
@@ -1266,6 +1285,19 @@
           location.href = "https://wa.me/?text=" + encodeURIComponent(teks);
         }
       }
+      function gambarProfilBawah() {
+        const el = document.getElementById("profilBawah");
+        if (!el) return;
+        el.innerHTML = penggunaFb
+          ? (penggunaFb.foto
+              ? '<img src="' + penggunaFb.foto + '" alt="">'
+              : '<span class="fotoKosong">' + ikon("akun") + "</span>") +
+            '<span style="min-width:0"><span class="namaProfil">' + penggunaFb.nama +
+            "</span><small>Ketuk untuk setelan</small></span>"
+          : '<span class="fotoKosong">' + ikon("akun") + "</span>" +
+            '<span style="min-width:0"><span class="namaProfil">Belum masuk</span>' +
+            "<small>Masuk biar Neva kenal kamu</small></span>";
+      }
       function pasangIkon() {
         document.getElementById("kotakCari").innerHTML =
           ikon("cari") +
@@ -1281,8 +1313,9 @@
         if (promptInstall)
           document.getElementById("tombolInstall").style.display = "flex";
         document.getElementById("bawahSamping").innerHTML =
-          `<span class="labelVersi">Neva AI v1.1.0</span>
+          `<button class="profilBawah" id="profilBawah" onclick="bukaSetelan()"></button>
            <button class="lingkaran" title="Pengaturan" onclick="bukaSetelan()">${ikon("atur")}</button>`;
+        gambarProfilBawah();
         document.getElementById("hamburger").innerHTML = ikon("menu");
         document.getElementById("tombolPlus").innerHTML = ikon("plus");
         document.getElementById("tombolPlus").onclick = () =>
