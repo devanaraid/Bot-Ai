@@ -52,6 +52,7 @@ function penyimpanan(kunci) {
   };
 }
 
+const { bacaSesi } = require("./_sesi");
 const bukuRani = penyimpanan("neva:keuangan");
 const limitBimo = penyimpanan("neva:bimo-limit");
 const bukuOno = penyimpanan("neva:ono");
@@ -101,11 +102,15 @@ module.exports = async function handler(req, res) {
         Array.isArray(riwayat) ? riwayat : [],
       );
         } else if (karyawan === "ono") {
-      // Buku Ono dipisah per HP: neva:ono:<idPengguna>.
+      // Buku Ono: kalau login Facebook, nempel di akun (neva:ono:fb-<id>),
+      // kalau belum, nempel di HP (neva:ono:<idPengguna>).
       // ID dicatat di daftar biar halaman data bisa baca semua buku.
-      const id = /^[a-zA-Z0-9-]{8,64}$/.test(String(idPengguna || ""))
-        ? String(idPengguna)
-        : "umum";
+      const sesi = bacaSesi(req);
+      const id = sesi
+        ? "fb-" + sesi.id
+        : /^[a-zA-Z0-9-]{8,64}$/.test(String(idPengguna || ""))
+          ? String(idPengguna)
+          : "umum";
       if (REDIS_URL && REDIS_TOKEN)
         await perintahRedis(["SADD", "neva:ono:daftar", id]).catch(() => {});
       balasan = await prosesOno(
