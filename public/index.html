@@ -874,6 +874,37 @@
         display: block; color: #6b6b66; font-size: 12px; font-weight: 400;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
+      body.gelap { background: #101012; color: #ececec; }
+      body.gelap #samping, body.gelap #utama, body.gelap #chat,
+      body.gelap #layarSplash, body.gelap #layarSetelan,
+      body.gelap .kepalaSetelan { background: #101012; color: #ececec; }
+      body.gelap header { background: #101012; border-color: #26262a; color: #ececec; }
+      body.gelap .cari, body.gelap #kotak, body.gelap .kartuAkun,
+      body.gelap .grupSetelan, body.gelap .kartuDialog, body.gelap .kartuPin,
+      body.gelap #panelInstan, body.gelap .daftarMenu button,
+      body.gelap .contohChip { background: #1c1c1f; border-color: #2c2c30; color: #ececec; }
+      body.gelap .menu, body.gelap .riwayat, body.gelap .profilBawah,
+      body.gelap .barisSetelan, body.gelap .lingkaran,
+      body.gelap .pilKaryawan, body.gelap .tombolBulat,
+      body.gelap #instan, body.gelap .aksiPesan button { color: #ececec; }
+      body.gelap .menu:hover, body.gelap .barisRiwayat.aktif,
+      body.gelap .profilBawah:hover, body.gelap .lingkaran:hover { background: #26262a; }
+      body.gelap .cari input, body.gelap #pesan, body.gelap #inputDialog,
+      body.gelap #inputPin { background: transparent; color: #ececec; }
+      body.gelap .judulKecil, body.gelap .riwayat small, body.gelap .tidakAda,
+      body.gelap .namaDia, body.gelap .kartuAkun small, body.gelap .judulGrup,
+      body.gelap .barisSetelan small, body.gelap .profilBawah small,
+      body.gelap .teksSetelan, body.gelap .kepalaTentang span,
+      body.gelap .kartuDialog p, body.gelap .kartuPin p,
+      body.gelap #panelInstan p, body.gelap .daftarMenu button small { color: #a6a6ad; }
+      body.gelap .teksSetelan h3, body.gelap .kepalaSetelan b { color: #ececec; }
+      body.gelap .isi { background: #26262a; color: #ececec; }
+      body.gelap .saya .isi { background: #4f46e5; color: #fff; }
+      body.gelap .barisSetelan { border-top-color: #26262a; }
+      body.gelap #bungkusKetik { background: #101012; }
+      body.gelap #layarPin { background: rgba(0,0,0,0.7); }
+      body.gelap .fotoKosong { background: #26262a; }
+      body.gelap .daftarMenu button.terpilih { background: #26262a; border-color: #4f46e5; }
     </style>
   </head>
 
@@ -1209,7 +1240,7 @@
           barisSetelan("bagikan", "Bagikan Neva AI", "Kirim ke keluarga dan teman Nias", "", "bagikanNeva()") +
           barisSetelan("unduh", "Install Neva AI", "Pasang di layar utama HP", "", "installNeva()") +
           '</div><div class="judulGrup">Tampilan</div><div class="grupSetelan">' +
-          barisSetelan("matahari", "Tema", "Tampilan Neva AI", "Terang", "bukaSubSetelan('tema')") +
+          barisSetelan("matahari", "Tema", "Tampilan Neva AI", labelTema(), "bukaSubSetelan('tema')") +
           '</div><div class="judulGrup">Keamanan dan data</div><div class="grupSetelan">' +
           barisSetelan("kunci", "PIN", "Kunci Neva AI di perangkat ini", pin() ? "Aktif" : "Mati", "aturPin()") +
           barisSetelan("perisai", "Kebijakan privasi", "", "", "/privasi.html") +
@@ -1241,17 +1272,18 @@
         document.getElementById("judulSetelan").textContent = judul;
         const isi = document.getElementById("isiSetelan");
         if (nama === "tema") {
-          const pilihan = (judulP, ket, kanan, terpilih) =>
-            '<button class="barisSetelan"><span class="radioTema' +
-            (terpilih ? " terpilih" : "") + '"></span><span class="tengah">' +
-            judulP + "<small>" + ket + '</small></span><span class="kanan">' +
-            kanan + "</span></button>";
+          const pilihan = (nilai, judulP, ket) =>
+            '<button class="barisSetelan" onclick="pilihTema(&quot;' + nilai +
+            '&quot;)"><span class="radioTema' +
+            (temaTersimpan() === nilai ? " terpilih" : "") +
+            '"></span><span class="tengah">' + judulP +
+            "<small>" + ket + "</small></span></button>";
           isi.innerHTML =
             '<p class="teksSetelan">Pilih tampilan Neva AI di perangkat ini.</p>' +
             '<div class="grupSetelan">' +
-            pilihan("Terang", "Bersih dan ringan, kayak sekarang", "", true) +
-            pilihan("Gelap", "Nyaman di mata pas malam", '<span class="labelSegera">Segera</span>', false) +
-            pilihan("Ikuti perangkat", "Ngikut setelan HP kamu", '<span class="labelSegera">Segera</span>', false) +
+            pilihan("terang", "Terang", "Bersih dan ringan, kayak sekarang") +
+            pilihan("gelap", "Gelap", "Nyaman di mata pas malam") +
+            pilihan("perangkat", "Ikuti perangkat", "Ngikut setelan HP kamu") +
             "</div>";
         } else if (nama === "bantuan") {
           isi.innerHTML = '<div class="teksSetelan">' +
@@ -1298,6 +1330,24 @@
             '<span style="min-width:0"><span class="namaProfil">Belum masuk</span>' +
             "<small>Masuk biar Neva kenal kamu</small></span>";
       }
+      function temaTersimpan() {
+        return localStorage.getItem("nevaTema") || "terang";
+      }
+      function labelTema() {
+        return { terang: "Terang", gelap: "Gelap", perangkat: "Ikuti perangkat" }[temaTersimpan()];
+      }
+      function terapkanTema() {
+        const t = temaTersimpan();
+        const gelap = t === "gelap" ||
+          (t === "perangkat" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.body.classList.toggle("gelap", gelap);
+      }
+      function pilihTema(t) {
+        localStorage.setItem("nevaTema", t);
+        terapkanTema();
+        bukaSubSetelan("tema");
+      }
+      matchMedia("(prefers-color-scheme: dark)").addEventListener("change", terapkanTema);
       function pasangIkon() {
         document.getElementById("kotakCari").innerHTML =
           ikon("cari") +
@@ -1308,8 +1358,7 @@
            <button class="menu" onclick="pilih('bimo')">${ikon("pesan")}Bimo (Chat AI)</button>
            <button class="menu" onclick="pilih('ono')">${ikon("daftar")}Ono Niha (Ajarin AI Bahasa Nias)</button>
            <button class="menu" onclick="pilih('rani');setTimeout(bukaInstan,50)">${ikon("kotak")}Menu Instan</button>
-           <button class="menu" id="tombolInstall" onclick="installNeva()">${ikon("unduh")}Install Neva AI</button>
-           <button class="menu" id="tombolFb" onclick="klikFb()">${ikon("facebook")}<span id="labelFb">Masuk pakai Facebook</span></button>`;
+           <button class="menu" id="tombolInstall" onclick="installNeva()">${ikon("unduh")}Install Neva AI</button>`;
         if (promptInstall)
           document.getElementById("tombolInstall").style.display = "flex";
         document.getElementById("bawahSamping").innerHTML =
@@ -1807,6 +1856,7 @@
         r.onend = () => tombol.classList.remove("merekam");
         r.start();
       };
+      terapkanTema();
       pasangIkon();
       gambar();
       cekPinAwal();
