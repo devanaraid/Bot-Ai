@@ -282,6 +282,29 @@ async function prosesOno(teks, penyimpanan) {
     await simpan();
     return "Oke, mundur satu ya.\n\n" + pertanyaan(data);
   }
+  const hitungStatus = () => ({
+    total: data.ajaran.length,
+    diterima: data.ajaran.filter((a) => a.status === "disetujui").length,
+    menunggu: data.ajaran.filter((a) => a.status === "menunggu").length,
+    ditolak: data.ajaran.filter((a) => a.status === "ditolak").length,
+  });
+  const ringkasan = () => {
+    const h = hitungStatus();
+    return (
+      "Kamu sudah ngajarin aku " + h.total + " dialog. " +
+      "Yang sudah diterima dan dinyatakan benar: " + h.diterima + ". " +
+      "Masih menunggu persetujuan: " + h.menunggu + "." +
+      (h.ditolak ? " Yang ditolak: " + h.ditolak + "." : "")
+    );
+  };
+  const ringkasanSingkat = () => {
+    const h = hitungStatus();
+    return (
+      "Sumbanganmu " + h.total + " dialog (" + h.diterima + " diterima, " +
+      h.menunggu + " menunggu" +
+      (h.ditolak ? ", " + h.ditolak + " ditolak" : "") + ")."
+    );
+  };
   if (perintahKecil === "batalkan" || perintahKecil === "batal") {
     const terakhir = data.ajaran.pop();
     if (!terakhir)
@@ -295,9 +318,9 @@ async function prosesOno(teks, penyimpanan) {
       terakhir.indonesia +
       '" = "' +
       terakhir.nias +
-      '". Sumbanganmu sekarang ' +
-      data.ajaran.length +
-      " dialog.\n\n" +
+      '". ' +
+      ringkasanSingkat() +
+      "\n\n" +
       pertanyaan(data)
     );
   }
@@ -305,15 +328,14 @@ async function prosesOno(teks, penyimpanan) {
     return (
       "Siap, makasih ya" +
       (data.nama === "Tanpa nama" ? "" : " " + data.nama) +
-      ". Total sumbanganmu " +
-      data.ajaran.length +
-      " dialog. Kapan-kapan lanjut lagi, aku ingat sampai mana."
+      ". " +
+      ringkasan() +
+      " Kapan-kapan lanjut lagi, aku ingat sampai mana."
     );
   if (/^(progres|total|sumbanganku)$/.test(perintahKecil))
     return (
-      "Sumbanganmu sejauh ini: " +
-      data.ajaran.length +
-      " dialog, dialek " +
+      ringkasan() +
+      " Dialek " +
       data.dialek +
       ". Target kita 2.000 dialog sebelum aku rilis.\n\n" +
       pertanyaan(data)
@@ -348,9 +370,9 @@ async function prosesOno(teks, penyimpanan) {
   const makasih = MAKASIH[data.ajaran.length % MAKASIH.length];
   return (
     makasih +
-    " Sumbanganmu: " +
-    data.ajaran.length +
-    " dialog.\n\n" +
+    " " +
+    ringkasanSingkat() +
+    "\n\n" +
     pertanyaan(data)
   );
 }
