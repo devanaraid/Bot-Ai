@@ -791,6 +791,48 @@
           transform: translate(-50%, 0);
         }
       }
+      #layarSetelan {
+        position: fixed; inset: 0; z-index: 80; background: #f7f7f5;
+        overflow-y: auto; transform: translateX(100%);
+        transition: transform 0.25s ease;
+      }
+      #layarSetelan.buka { transform: none; }
+      .kepalaSetelan {
+        display: flex; align-items: center; gap: 6px;
+        padding: 14px 16px; position: sticky; top: 0; background: #f7f7f5;
+      }
+      .kepalaSetelan b { font-size: 20px; }
+      .isiSetelan { max-width: 640px; margin: 0 auto; padding: 4px 16px 48px; }
+      .kartuAkun {
+        display: flex; align-items: center; gap: 14px; width: 100%;
+        background: #fff; border: 1px solid #ececea; border-radius: 20px;
+        padding: 16px; text-align: left; font-size: 16px; color: #1c1c1a;
+      }
+      .kartuAkun img, .fotoKosong {
+        width: 52px; height: 52px; border-radius: 50%; flex: none;
+        object-fit: cover; background: #eef2ff; color: #4f46e5;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .fotoKosong svg { width: 26px; height: 26px; }
+      .kartuAkun small { display: block; color: #6b6b66; margin-top: 2px; font-size: 13.5px; }
+      .judulGrup {
+        font-size: 13px; font-weight: 700; color: #6b6b66;
+        margin: 26px 4px 8px; text-transform: uppercase; letter-spacing: 0.4px;
+      }
+      .grupSetelan { background: #fff; border: 1px solid #ececea; border-radius: 20px; overflow: hidden; }
+      .barisSetelan {
+        display: flex; align-items: center; gap: 14px; width: 100%;
+        background: none; border: 0; padding: 15px 16px; text-align: left;
+        font-size: 15.5px; color: #1c1c1a; text-decoration: none;
+        border-top: 1px solid #f0f0ee; box-sizing: border-box;
+      }
+      .barisSetelan:first-child { border-top: 0; }
+      .barisSetelan > svg:first-child { width: 22px; height: 22px; color: #4f46e5; flex: none; }
+      .barisSetelan .tengah { flex: 1; }
+      .barisSetelan small { display: block; color: #6b6b66; font-size: 13px; margin-top: 2px; }
+      .barisSetelan .kanan { color: #9a9a94; font-size: 14px; display: flex; align-items: center; gap: 2px; }
+      .barisSetelan .kanan svg { width: 18px; height: 18px; }
+      .kakiSetelan { text-align: center; color: #9a9a94; font-size: 13px; margin-top: 32px; }
     </style>
   </head>
 
@@ -841,6 +883,13 @@
           </form>
         </div>
       </main>
+    </div>
+    <div id="layarSetelan">
+      <div class="kepalaSetelan">
+        <button class="lingkaran" onclick="tutupSetelan()" title="Kembali" id="tombolKembaliSetelan"></button>
+        <b>Setelan</b>
+      </div>
+      <div class="isiSetelan" id="isiSetelan"></div>
     </div>
     <div id="panelInstan">
       <div class="pegangan"></div>
@@ -924,6 +973,15 @@
           '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
         salin:
           '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+        akun: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
+        kunci: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        matahari: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+        perisai: '<path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4"/>',
+        bantuan: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+        info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+        bagikan: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+        kembali: '<path d="m15 18-6-6 6-6"/>',
+        lanjut: '<path d="m9 18 6-6-6-6"/>',
         pensil: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
       };
       const ikon = (n) => `<svg viewBox="0 0 24 24">${IKON[n] || ""}</svg>`;
@@ -1076,6 +1134,52 @@
         }
         location.href = "/api/auth/facebook?perangkat=" + idPengguna();
       }
+      function barisSetelan(ikonNama, judul, ket, kanan, aksi) {
+        const isi = ikon(ikonNama) +
+          '<span class="tengah">' + judul +
+          (ket ? "<small>" + ket + "</small>" : "") + "</span>" +
+          '<span class="kanan">' + (kanan || "") + ikon("lanjut") + "</span>";
+        return aksi && aksi.startsWith("/")
+          ? '<a class="barisSetelan" href="' + aksi + '">' + isi + "</a>"
+          : '<button class="barisSetelan" onclick="' + aksi + '">' + isi + "</button>";
+      }
+      function bukaSetelan() {
+        document.getElementById("tombolKembaliSetelan").innerHTML = ikon("kembali");
+        const akun = penggunaFb
+          ? (penggunaFb.foto
+              ? '<img src="' + penggunaFb.foto + '" alt="">'
+              : '<span class="fotoKosong">' + ikon("akun") + "</span>") +
+            "<span><b>" + penggunaFb.nama + "</b><small>Sudah masuk. Ketuk untuk keluar</small></span>"
+          : '<span class="fotoKosong">' + ikon("akun") + "</span>" +
+            "<span><b>Belum masuk</b><small>Masuk biar Neva kenal kamu di HP mana pun</small></span>";
+        document.getElementById("isiSetelan").innerHTML =
+          '<button class="kartuAkun" onclick="klikFb()">' + akun + "</button>" +
+          '<div class="judulGrup">Umum</div><div class="grupSetelan">' +
+          barisSetelan("bagikan", "Bagikan Neva AI", "Kirim ke keluarga dan teman Nias", "", "bagikanNeva()") +
+          barisSetelan("unduh", "Install Neva AI", "Pasang di layar utama HP", "", "installNeva()") +
+          '</div><div class="judulGrup">Tampilan</div><div class="grupSetelan">' +
+          barisSetelan("matahari", "Tema", "Tampilan Neva AI", "Terang", "tanyaDialog('Tema', 'Neva AI pakai tema terang biar bersih kayak ?entity-WhatsApp�canonical_name=WhatsApp?. Tema gelap belum ada.', 'Oke')") +
+          '</div><div class="judulGrup">Keamanan dan data</div><div class="grupSetelan">' +
+          barisSetelan("kunci", "PIN", "Kunci Neva AI di perangkat ini", pin() ? "Aktif" : "Mati", "aturPin()") +
+          barisSetelan("perisai", "Kebijakan privasi", "", "", "/privasi.html") +
+          barisSetelan("sampah", "Penghapusan data", "", "", "/hapus-data.html") +
+          '</div><div class="judulGrup">Lainnya</div><div class="grupSetelan">' +
+          barisSetelan("bantuan", "Bantuan", "", "", "tanyaDialog('Bantuan', 'Rani buat keuangan, contoh: kopi 15k. Bimo buat ngobrol apa aja. Ono Niha lagi belajar Bahasa Nias, ajarin dia ya.', 'Oke')") +
+          barisSetelan("info", "Tentang Neva AI", "", "v1.1.0", "tanyaDialog('Tentang Neva AI', 'Neva AI dibuat Tim Neva AI. Ada Rani, Bimo, dan Ono Niha yang belajar Bahasa Nias dari orang Nias sendiri.', 'Oke')") +
+          '</div><div class="kakiSetelan">Neva AI v1.1.0 � Tim Neva AI</div>';
+        document.getElementById("layarSetelan").classList.add("buka");
+      }
+      function tutupSetelan() {
+        document.getElementById("layarSetelan").classList.remove("buka");
+      }
+      async function bagikanNeva() {
+        const teks = "Ya'ahowu! Coba Neva AI, ada Ono Niha yang lagi belajar Bahasa Nias dari kita orang Nias sendiri. Ajarin dia ya: https://nevaai-tan.vercel.app";
+        if (navigator.share) {
+          try { await navigator.share({ title: "Neva AI", text: teks }); } catch (e) {}
+        } else {
+          location.href = "https://wa.me/?text=" + encodeURIComponent(teks);
+        }
+      }
       function pasangIkon() {
         document.getElementById("kotakCari").innerHTML =
           ikon("cari") +
@@ -1092,7 +1196,7 @@
           document.getElementById("tombolInstall").style.display = "flex";
         document.getElementById("bawahSamping").innerHTML =
           `<span class="labelVersi">Neva AI v1.1.0</span>
-           <button class="lingkaran" title="Pengaturan" onclick="aturPin()">${ikon("atur")}</button>`;
+           <button class="lingkaran" title="Pengaturan" onclick="bukaSetelan()">${ikon("atur")}</button>`;
         document.getElementById("hamburger").innerHTML = ikon("menu");
         document.getElementById("tombolPlus").innerHTML = ikon("plus");
         document.getElementById("tombolPlus").onclick = () =>
