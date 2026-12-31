@@ -335,6 +335,7 @@ async function prosesOno(teks, penyimpanan) {
     );
 
   data.ajaran.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
     indonesia: KALIMAT[data.posisi],
     nias: t,
     nama: data.nama,
