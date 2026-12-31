@@ -1347,6 +1347,8 @@
         const gelap = t === "gelap" ||
           (t === "perangkat" && matchMedia("(prefers-color-scheme: dark)").matches);
         document.body.classList.toggle("gelap", gelap);
+        const metaTema = document.querySelector('meta[name="theme-color"]');
+        if (metaTema) metaTema.content = gelap ? "#101012" : "#ffffff";
       }
       function pilihTema(t) {
         localStorage.setItem("nevaTema", t);
